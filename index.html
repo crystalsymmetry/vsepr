@@ -650,7 +650,7 @@ const EPCOL = { 2: '#6b7280', 3: '#1f9d55', 4: '#2f6fde', 5: '#d6453d', 6: '#8e4
 const EPNAME = { 2: 'linear', 3: 'trigonal-planar', 4: 'tetraedrisch', 5: 'trigonal-bipyramidal', 6: 'oktaedrisch', 7: 'pentagonal-bipyramidal', 8: 'Antiprisma, Würfel', 9: 'überkapptes Prisma', 10: 'überkapptes Antiprisma', 11: 'Thomson', 12: 'Ikosaeder, Kuboktaeder' };
 
 /* Zustand */
-const S = { ep: 5, m: 3, sel: 0, mol: 'clf3', view: 'mol', geo: 'ideal', poly: true, lp: true, show: {}, lab: true, expert: false, anim: null, animIdx: {}, nums: false, s: 1.3, k: 3, hl: null };
+const S = { ep: 5, m: 3, sel: 0, mol: 'clf3', view: 'mol', geo: 'ideal', poly: false, lp: true, show: {}, lab: true, expert: false, anim: null, animIdx: {}, nums: false, s: 1.3, k: 3, hl: null };
 let ROWS = [], BINS = [], BEST = 0, MBEST = 0;
 const TYPECACHE = {};
 const molOf = () => MOL.find(x => x.id === S.mol) || null;
