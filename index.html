@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The VSEPR Explorer</title>
+<meta name="description" content="Interactive 3D explorer of the VSEPR model: electron-pair polyhedra, molecular shapes, repulsion balance, Gillespie ranking and all symmetry elements, for 2 to 9 electron pairs.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The VSEPR Explorer">
+<meta property="og:description" content="From electron-pair polyhedron to molecular shape: repulsion balance, Gillespie ranking, ideal vs. measured angles and animated symmetry operations.">
+<meta property="og:url" content="https://crystalsymmetry.github.io/vsepr/">
+<meta property="og:image" content="https://crystalsymmetry.github.io/vsepr/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Interaktiver VSEPR-Explorer im Stil eines Molekülbaukastens: Eine Galerie realer Moleküle, geordnet nach Zahl der Elektronenpaare und Typ AXmEn, führt in eine 3D-Ansicht mit freien Elektronenpaaren als Keulen, Elektronenpaar-Polyeder, Symmetrieelementen und Punktgruppen. Eine Abstoßungsbilanz zählt LP–LP-, LP–BP- und BP–BP-Kontakte nach Winkel und vergleicht alle Anordnungen; experimentelle Winkel und Literatur zeigen, wo das Modell an Grenzen stößt.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Hausstil wie „Die 32 Kristallklassen in 3D“ / „The Structure Types Explorer“ */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#14171d);--panel:light-dark(#fffdf8,#1b1f27);--line:light-dark(#dcd8cd,#2c313b);
+--ink:light-dark(#1d2433,#e6e8ec);--mute:light-dark(#4a5263,#a0a7b3);--faint:light-dark(#8a909c,#717885);--acc:light-dark(#2f5fb3,#7ea6ef);
+--hov:light-dark(#ece8de,#232833);--lp:#7c4dff;--ee:#e0007a;--ex:#ff7a00;--xx:#1e88e5;--bad:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root:root[data-user-theme=light]{color-scheme:light !important}:root:root[data-user-theme=dark]{color-scheme:dark !important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+sub,sup{font-size:.72em;line-height:0}
+a{color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tb{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;min-height:30px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1.3;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb:hover:not(:disabled){border-color:var(--mute)}
+.tb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tb:disabled{opacity:.35;cursor:not-allowed}
+.tb.on:disabled{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.tb .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px;padding:22px 24px 10px}
+header h1{margin:0;font:500 28px/1.1 "IBM Plex Serif",Georgia,serif;letter-spacing:-.01em}
+header p{margin:5px 0 0;color:var(--mute);font:italic 15px "IBM Plex Serif",Georgia,serif;max-width:76ch}
+header .sp{flex:1}
+.langs{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langs button{border:0;background:transparent;padding:4px 11px;min-height:30px;cursor:pointer;font-size:12.5px;color:var(--mute);letter-spacing:.04em}
+.langs button.on{background:var(--ink);color:var(--bg)}
+.hctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.proto{font:500 11px "IBM Plex Mono",monospace;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:4px}
+#gallery{position:relative;padding:6px 18px 4px}
+.systems{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;scroll-behavior:smooth;padding:2px 2px 8px;scrollbar-width:thin}
+.sysbox{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px}
+.sysbox h3{margin:0 4px 6px;font:600 11px/1.2 "IBM Plex Sans";letter-spacing:.07em;text-transform:uppercase;color:var(--sys);white-space:nowrap}
+.sysbox h3 span{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+.cards{display:flex;gap:2px;flex-wrap:nowrap}
+.card{flex:0 0 auto;width:70px;border:1px solid transparent;background:transparent;border-radius:9px;padding:4px 2px 5px;cursor:pointer;text-align:center}
+.card:hover{background:var(--hov)}
+.card.active{background:var(--bg);border-color:var(--sys);box-shadow:0 0 0 2px color-mix(in srgb,var(--sys) 25%,transparent)}
+.card svg{display:block;margin:0 auto;width:52px;height:52px}
+.card .f{font:500 13.5px/1.2 "IBM Plex Serif",serif;margin-top:2px;white-space:nowrap}
+.card .t{font:10.5px/1.2 "IBM Plex Mono",monospace;color:var(--faint);white-space:nowrap}
+.gnav{position:absolute;top:50%;transform:translateY(-60%);z-index:2;width:34px;height:34px;padding:0;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#gPrev{left:6px}#gNext{right:6px}
+</style>
+<header>
+<div>
+<h1><span data-i18n="title"></span> <span class="proto" data-i18n="proto"></span></h1>
+<p data-i18n="subtitle"></p>
+</div>
+<div class="sp"></div>
+<div class="hctl"><div class="langs" id="langs"><button data-lang="en">EN</button><button data-lang="de">DE</button></div><button class="tb" id="themeBtn"></button><button class="tb" id="expBtn" data-i18n="expBtn" data-i18n-title="expTitle"></button><a class="tb" href="about.html" style="text-decoration:none">About</a></div>
+</header>
+<section id="gallery" data-i18n-aria="gallery"><button class="tb gnav" id="gPrev" data-i18n-aria="gPrev">‹</button><div class="systems" id="systems"></div><button class="tb gnav" id="gNext" data-i18n-aria="gNext">›</button></section>
+
+<style>
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;padding:10px 18px 14px;align-items:start}
+@media(max-width:1050px){#stage{grid-template-columns:minmax(0,1fr)}}
+.viewer{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.toolbar{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.trow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.tgroup{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.flowgrid{position:relative;display:grid;grid-template-columns:max-content 1fr;column-gap:6px;row-gap:15px;align-items:center}
+.typewrap{min-width:0}
+.flowgrid>.tlabel{justify-self:start}
+#typeRow{flex-wrap:nowrap;width:max-content;transition:margin-left .25s ease}
+#typeRow.drop{animation:tdrop .3s ease-out}
+@keyframes tdrop{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+#flowSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#flowSvg path{fill:none;stroke:var(--faint);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+#flowSvg path.on{stroke:var(--ink);stroke-width:1.6}
+#flowSvg.drop{animation:tfade .3s ease-out}
+@keyframes tfade{from{opacity:0}to{opacity:1}}
+.qhelp{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--faint);background:var(--panel);color:var(--mute);font:600 10.5px/1 "IBM Plex Sans",sans-serif;cursor:help;vertical-align:1px;margin-left:2px;font-style:normal;user-select:none}
+.qhelp:hover,.qhelp:focus,.qhelp.on{background:var(--ink);color:var(--panel);border-color:var(--ink);outline:none}
+#qtip{position:fixed;z-index:80;max-width:320px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;display:none}
+#qtip b{font-weight:600}
+.tlabel{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-right:3px}
+.tb.ax{font-family:"IBM Plex Mono",monospace;font-size:12.5px;min-width:34px;justify-content:center}
+.canvaswrap{position:relative;height:min(68vh,640px);min-height:380px;background:radial-gradient(ellipse at 50% 38%,light-dark(#fdfcf9,#1d222b) 0%,light-dark(#f1eee6,#171b22) 60%,light-dark(#e6e2d7,#12151b) 100%);touch-action:none;cursor:grab}
+.canvaswrap canvas{display:block;width:100%;height:100%}
+.bigsym{position:absolute;left:16px;top:12px;pointer-events:none;max-width:70%}
+.bigsym .s{font:500 34px/1.05 "IBM Plex Serif",serif}
+.bigsym .n{font-size:13px;color:var(--mute);margin-top:5px}
+.bigsym .e{font:12.5px "IBM Plex Mono",monospace;color:var(--mute);margin-top:3px}
+.bigsym .w{display:inline-block;margin-top:6px;font-size:12px;color:#fff;background:var(--bad);border-radius:999px;padding:1px 9px}
+.viewbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.hint{position:absolute;left:12px;bottom:9px;font-size:12px;color:var(--faint);pointer-events:none}
+#opmsg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 14px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:min(92%,560px);text-align:center}
+#opmsg.show{opacity:.92}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+@media(max-width:700px){.canvaswrap{height:min(62vh,110vw);min-height:320px}.bigsym .s{font-size:26px}header{padding:16px 14px 8px}#gallery{padding:6px 10px}#stage{padding:10px}}
+</style>
+
+<style>
+aside{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h4{margin:0 0 8px;font:600 11px/1.2 "IBM Plex Sans";letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.panel h2{margin:0;font:500 26px/1.15 "IBM Plex Serif",serif}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13px;margin:10px 0 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.pg{font-family:"IBM Plex Serif",serif;font-weight:500;font-size:14.5px}
+.devb{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--bad);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:1px}
+.elist{display:flex;flex-direction:column}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px}.phead h4{margin:0}
+.tb.sm{padding:2px 9px;min-height:26px;font-size:12px}
+.erow .play{padding:0;width:28px;min-height:26px;justify-content:center;font-size:11px}
+.erow{display:grid;grid-template-columns:20px 26px minmax(0,1fr) auto 28px;align-items:center;gap:8px;padding:4px 2px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.erow:first-child{border-top:0}
+.erow input{margin:0;accent-color:var(--ink);width:15px;height:15px}
+.erow svg{width:26px;height:18px}
+.erow .c{font-family:"IBM Plex Mono",monospace;color:var(--mute)}
+.muted{color:var(--faint);font-size:12px}
+.iso{display:grid;gap:6px}
+.icard{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13px}
+.icard:hover{border-color:var(--mute)}
+.icard.on{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.icard .rk{grid-row:span 4;font:500 20px "IBM Plex Serif",serif;color:var(--mute);text-align:center}
+.icard .t{font-weight:600}.icard .s{color:var(--mute);font-size:12px}
+.star{font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);margin-left:6px;white-space:nowrap}
+.bar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:4px}
+.bar span{display:block;height:100%}
+</style>
+<section id="stage">
+<div class="viewer">
+<div class="toolbar">
+<div class="flowgrid" id="flowgrid">
+<span class="tlabel" data-i18n="tlEp"></span><span class="tgroup" id="epRow"></span>
+<span class="tlabel" data-i18n="tlType"></span><div class="typewrap" id="typeWrap"><span class="tgroup" id="typeRow"></span></div>
+<svg id="flowSvg" aria-hidden="true"></svg>
+</div>
+<div class="trow">
+<div class="tgroup"><span class="tlabel" data-i18n="tlView"></span><button class="tb" id="vBase" data-i18n="vBase" data-i18n-title="vBaseTitle"></button><button class="tb" id="vMol" data-i18n="vMol"></button></div>
+<div class="tgroup"><span class="tlabel" data-i18n="tlGeo"></span><button class="tb" id="gIdeal" data-i18n="gIdeal"></button><button class="tb" id="gExp" data-i18n="gExp"></button><button class="tb xp" id="gModel" data-i18n="gModel"></button></div>
+<div class="tgroup"><span class="tlabel" data-i18n="tlShow"></span><button class="tb" id="tPoly" data-i18n="tPoly"></button><button class="tb" id="tLp"><span class="dot" style="background:var(--lp)"></span><span data-i18n="tLp"></span></button></div>
+</div>
+</div>
+<div class="canvaswrap" id="wrap">
+<div class="msg" id="vmsg" data-i18n="loading"></div>
+<div class="bigsym" id="bigsym"></div>
+<div class="viewbtns"><button class="tb" id="vReset" data-i18n="vReset"></button><button class="tb" id="vTop" data-i18n="vTop" data-i18n-title="vTopTitle"></button></div>
+<div class="hint" data-i18n="hint"></div>
+<div id="opmsg"></div>
+</div>
+</div>
+<aside>
+<div class="panel" id="pMol"></div>
+<div class="panel"><div class="phead"><h4><span data-i18n="symH"></span> <span id="symWhat" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h4><span class="tgroup"><button class="tb sm" id="sAll" data-i18n="sAll"></button><button class="tb sm" id="tLab" data-i18n="tLab"></button></span></div><div class="elist" id="elist"></div><p class="muted" style="margin:8px 0 0" data-i18n="playNote"></p></div>
+<div class="panel"><h4 id="isoTitle">Anordnungen</h4><p class="muted" id="isoLead" style="margin:-2px 0 8px"></p><div class="iso" id="iso"></div><p class="muted" id="isoNote" style="margin:8px 0 0"></p></div>
+</aside>
+</section>
+
+<style>
+#lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
+body:not(.expert) #lower{grid-template-columns:minmax(0,1fr)}
+body:not(.expert) .xp{display:none!important}
+#lower{gap:14px;padding:0 18px 14px}
+@media(max-width:900px){#lower{grid-template-columns:minmax(0,1fr)}#lower{padding:0 10px 10px}}
+#lower h2,.refsec h2{margin:0 0 4px;font:500 22px/1.2 "IBM Plex Serif",serif}
+.lead{color:var(--mute);margin:0 0 10px;max-width:70ch}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+.mx th,.mx td{border-bottom:1px solid var(--line);padding:0;text-align:center}
+.mx th:first-child,.mx td:first-child{text-align:left;padding:7px 10px 7px 0;white-space:nowrap}
+.mx th{color:var(--mute);font-weight:500}
+.mx button{width:100%;min-height:38px;border:0;background:transparent;cursor:pointer;padding:5px 8px;font-variant-numeric:tabular-nums}
+.mx button.on{outline:2px solid var(--ink);outline-offset:-3px;border-radius:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 22px;margin-top:10px}
+.ctrl label{display:block;font-size:13px;color:var(--mute)}
+.ctrl input{width:100%;accent-color:var(--ink)}
+.ctrl output{font:500 13px "IBM Plex Mono",monospace;color:var(--ink)}
+.fk{display:flex;gap:6px;margin-top:26px;align-items:flex-end;height:58px}
+.fk div{flex:1;background:var(--ink);opacity:.8;border-radius:4px 4px 0 0;position:relative}
+.fk span{position:absolute;bottom:-19px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--mute)}
+.fk em{position:absolute;top:-18px;left:0;right:0;text-align:center;font:11.5px "IBM Plex Mono",monospace;font-style:normal;color:var(--ink)}
+.refsec{padding:0 18px 10px;max-width:1200px}
+.refsec .panel{margin-bottom:14px}
+.refsec ul{margin:6px 0 0;padding-left:18px}.refsec li{margin:5px 0}
+.refs{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--mute)}.refs li{margin:0 0 6px}
+footer{padding:4px 24px 26px;color:var(--faint);font-size:12px}
+footer a{color:var(--acc)}
+</style>
+<section id="lower">
+<div class="panel">
+<h2 data-i18n="balH"></h2>
+<p class="lead" data-i18n-html="balLead"></p>
+<div class="scroll"><table class="mx" id="mx"></table></div>
+<p class="muted" id="mxNote" style="margin:8px 0 0"></p>
+</div>
+<div class="panel xp">
+<h2 data-i18n="toyH"></h2>
+<p class="lead" data-i18n-html="toyLead"></p>
+<div class="ctrl">
+<div><label for="sIn"><span data-i18n="sLab"></span> s = <output id="sOut"></output></label><input type="range" id="sIn" min="1" max="2.5" step="0.05"></div>
+<div><label for="kIn"><span data-i18n="kLab"></span> k = <output id="kOut"></output></label><input type="range" id="kIn" min="1" max="12" step="1"></div>
+</div>
+<div class="fk" id="fk"></div>
+<p class="muted" style="margin-top:28px" id="wNote"></p>
+</div>
+</section>
+
+<section class="refsec">
+<div class="panel">
+<h2 data-i18n="limH"></h2>
+<div data-i18n-html="limBody"></div>
+</div>
+<div class="panel">
+<h2 data-i18n="refH"></h2>
+<ol class="refs" data-i18n-html="refs"></ol>
+</div>
+</section>
+<footer><span data-i18n="footer"></span> · Frank Hoffmann · University of Hamburg · <a href="about.html">About</a> · <a href="legal.html">Legal notice &amp; privacy</a> · <a href="https://github.com/crystalsymmetry/vsepr">GitHub</a></footer>
+
+<script src="vendor/three/three.min.js"></script>
+<script>
+/* VSEPR-Explorer – Kernlogik (Geometrie, Symmetrie, Isomere, Abstoßungsbilanz) */
+const VS = (() => {
+  const D = Math.PI / 180, TOL = 2e-3;
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const sc = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const nrm = a => { const l = len(a); return l < 1e-9 ? null : sc(a, 1/l); };
+  const sph = (th, ph) => [Math.sin(th*D)*Math.cos(ph*D), Math.sin(th*D)*Math.sin(ph*D), Math.cos(th*D)];
+  const ring = (th, phis) => phis.map(p => sph(th, p));
+
+  /* ---------- Polyeder (Hauptachse = z) ---------- */
+  const r3 = 1/Math.sqrt(3), r2 = 1/Math.sqrt(2);
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const ico = [[0,1,PHI],[0,-1,PHI],[0,1,-PHI],[0,-1,-PHI],[1,PHI,0],[-1,PHI,0],[1,-PHI,0],[-1,-PHI,0],[PHI,0,1],[-PHI,0,1],[PHI,0,-1],[-PHI,0,-1]].map(nrm);
+  // Ikosaeder mit C5 entlang z: Ecke (0,1,PHI) auf z drehen
+  const rotTo = (v, t) => { const a = nrm(cross(v, t)); if (!a) return x => x; const ang = Math.acos(Math.max(-1, Math.min(1, dot(v, t)))); const M = rotM(a, ang); return x => mul(M, x); };
+  function rotM(a, t) { const [x, y, z] = a, c = Math.cos(t), s = Math.sin(t), C = 1 - c; return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s], [y*x*C+z*s, c+y*y*C, y*z*C-x*s], [z*x*C-y*s, z*y*C+x*s, c+z*z*C]]; }
+  const mul = (M, v) => [dot(M[0], v), dot(M[1], v), dot(M[2], v)];
+  const icoZ = ico.map(rotTo(ico[0], [0,0,1]));
+  const N11 = [[-0.358545,0.245339,-0.900697],[0.641142,0.704024,0.305429],[0.378070,-0.280463,0.882272],[0.252155,-0.617242,-0.745272],[-0.024754,-0.978573,0.204406],[-0.229063,0.591660,0.772961],[-0.759253,-0.232986,0.607661],[-0.570152,0.812136,-0.123941],[0.943789,-0.330517,-0.004624],[-0.833123,-0.430562,-0.347162],[0.567272,0.506448,-0.649394]].map(nrm);
+  const hcpUp = Math.atan2(r3, Math.sqrt(2/3)) / D; // Polwinkel der Nachbarn ober-/unterhalb in hcp/ccp
+  const POLY = {
+    2: [{ id: 'lin', name: 'linear', v: [[0,0,1],[0,0,-1]] }],
+    3: [{ id: 'trig', name: 'trigonal-planar', v: ring(90, [90, 210, 330]) }],
+    4: [{ id: 'td', name: 'Tetraeder', v: [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(p => sc(p, r3)) },
+        { id: 'sq', name: 'Quadrat (planar)', v: ring(90, [0, 90, 180, 270]) }],
+    5: [{ id: 'tbp', name: 'trigonale Bipyramide', v: [[0,0,1],[0,0,-1], ...ring(90, [0, 120, 240])] },
+        { id: 'sp', name: 'quadratische Pyramide', v: [[0,0,1], ...ring(104.0755, [0, 90, 180, 270])] }],
+    6: [{ id: 'oh', name: 'Oktaeder', v: [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]] },
+        { id: 'tp', name: 'trigonales Prisma', v: [...ring(51.5651, [0, 120, 240]), ...ring(128.4349, [0, 120, 240])] }],
+    7: [{ id: 'pbp', name: 'pentagonale Bipyramide', v: [[0,0,1],[0,0,-1], ...ring(90, [0, 72, 144, 216, 288])] }],
+    8: [{ id: 'sa', name: 'quadratisches Antiprisma', v: [...ring(55.914, [0, 90, 180, 270]), ...ring(124.086, [45, 135, 225, 315])] },
+        { id: 'cube', name: 'Würfel', v: [[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]].map(p => sc(p, r3)) }],
+    9: [{ id: 'ttp', name: 'dreifach überkapptes trigonales Prisma', v: [...ring(45.2795, [0, 120, 240]), ...ring(134.7205, [0, 120, 240]), ...ring(90, [60, 180, 300])] }],
+    10: [{ id: 'bsa', name: 'zweifach überkapptes quadratisches Antiprisma', v: [[0,0,1],[0,0,-1], ...ring(64.9956, [0, 90, 180, 270]), ...ring(115.0044, [45, 135, 225, 315])] }],
+    11: [{ id: 't11', name: 'Thomson-Polyeder (N = 11)', v: N11 }],
+    12: [{ id: 'ico', name: 'Ikosaeder', v: icoZ },
+         { id: 'cubo', name: 'Kuboktaeder (ccp)', v: [...ring(90, [0, 60, 120, 180, 240, 300]), ...ring(hcpUp, [30, 150, 270]), ...ring(180 - hcpUp, [90, 210, 330])] },
+         { id: 'acubo', name: 'Antikuboktaeder (hcp)', v: [...ring(90, [0, 60, 120, 180, 240, 300]), ...ring(hcpUp, [30, 150, 270]), ...ring(180 - hcpUp, [30, 150, 270])] }],
+  };
+
+  /* ---------- Symmetrie ---------- */
+  const reflM = n => [[1-2*n[0]*n[0], -2*n[0]*n[1], -2*n[0]*n[2]], [-2*n[1]*n[0], 1-2*n[1]*n[1], -2*n[1]*n[2]], [-2*n[2]*n[0], -2*n[2]*n[1], 1-2*n[2]*n[2]]];
+  const mm = (A, B) => A.map(r => [0,1,2].map(j => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j]));
+  function permOf(M, pts) { // Abbildung der Punktmenge (mit Typen) auf sich selbst?
+    const perm = [];
+    for (let i = 0; i < pts.length; i++) {
+      const q = mul(M, pts[i].p); let hit = -1;
+      for (let j = 0; j < pts.length; j++) if (pts[j].t === pts[i].t && len(sub(q, pts[j].p)) < TOL*10) { hit = j; break; }
+      if (hit < 0) return null; perm.push(hit);
+    }
+    return perm;
+  }
+  function uniqDirs(list) {
+    const out = [];
+    for (const v of list) { const n = nrm(v); if (!n) continue; if (!out.some(o => Math.abs(Math.abs(dot(o, n)) - 1) < 1e-6)) out.push(n); }
+    return out;
+  }
+  function findSymmetry(pts) {
+    const P = pts.map(q => q.p);
+    const n = P.length;
+    if (n === 0) return { linear: false, axes: [], planes: [], inv: false };
+    // linear?
+    if (P.every(p => len(cross(p, P[0])) < 1e-4)) {
+      const inv = !!permOf([[-1,0,0],[0,-1,0],[0,0,-1]], pts);
+      return { linear: true, axis: nrm(P[0]), inv, axes: [{ d: nrm(P[0]), n: Infinity, s: 0 }], planes: inv ? [nrm(P[0])] : [] };
+    }
+    const cand = [];
+    for (let i = 0; i < n; i++) {
+      cand.push(P[i]);
+      for (let j = i + 1; j < n; j++) {
+        cand.push(add(P[i], P[j])); cand.push(cross(P[i], P[j]));
+        for (let k = j + 1; k < n; k++) { cand.push(add(add(P[i], P[j]), P[k])); cand.push(cross(sub(P[j], P[i]), sub(P[k], P[i]))); }
+      }
+    }
+    const dirs = uniqDirs(cand);
+    const axes = [];
+    for (const d of dirs) {
+      let N = 1, S = 0;
+      for (let k = 8; k >= 2; k--) if (permOf(rotM(d, 2*Math.PI/k), pts)) { N = k; break; }
+      for (const k of [16, 12, 10, 8, 6, 5, 4, 3]) if (permOf(mm(reflM(d), rotM(d, 2*Math.PI/k)), pts)) { S = k; break; }
+      if (N >= 2 || S >= 3) axes.push({ d, n: N, s: S });
+    }
+    const pc = [...dirs];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (pts[i].t === pts[j].t) pc.push(sub(P[i], P[j]));
+    for (const a of axes) for (const p of P) pc.push(cross(a.d, p));
+    const planes = uniqDirs(pc).filter(m => permOf(reflM(m), pts));
+    const inv = !!permOf([[-1,0,0],[0,-1,0],[0,0,-1]], pts);
+    return { linear: false, axes, planes, inv };
+  }
+  function pointGroup(sym) {
+    if (sym.linear) return { pg: sym.inv ? 'D∞h' : 'C∞v', principal: sym.axis };
+    const { axes, planes, inv } = sym;
+    const prop = axes.filter(a => a.n >= 2);
+    const high = prop.filter(a => a.n >= 3);
+    const top = a => prop.reduce((b, x) => (x.n > b.n ? x : b), prop[0]);
+    if (high.length >= 2) {
+      const p = top();
+      if (high.some(a => a.n === 5)) return { pg: inv ? 'Ih' : 'I', principal: p.d };
+      if (high.some(a => a.n === 4)) return { pg: planes.length ? 'Oh' : 'O', principal: p.d };
+      return { pg: inv ? 'Th' : planes.length ? 'Td' : 'T', principal: p.d };
+    }
+    if (!prop.length) {
+      const s = axes.find(a => a.s >= 3);
+      if (s) return { pg: 'S' + s.s, principal: s.d };
+      return { pg: planes.length ? 'Cs' : inv ? 'Ci' : 'C1', principal: planes.length ? null : null, plane: planes[0] || null };
+    }
+    // Hauptachse: höchste Ordnung; bei nur C2: die mit den meisten Ebenen „darin“ bevorzugen (D2h egal)
+    let p = top();
+    if (p.n === 2 && prop.length > 1) p = prop.reduce((b, x) => (planes.filter(m => Math.abs(dot(m, x.d)) < 1e-4).length > planes.filter(m => Math.abs(dot(m, b.d)) < 1e-4).length ? x : b), prop[0]);
+    const N = p.n;
+    const perp = prop.filter(a => a !== p && a.n === 2 && Math.abs(dot(a.d, p.d)) < 1e-4).length
+               + prop.filter(a => a !== p && a.n > 2 && Math.abs(dot(a.d, p.d)) < 1e-4).length;
+    const sh = planes.some(m => Math.abs(Math.abs(dot(m, p.d)) - 1) < 1e-4);
+    const sv = planes.filter(m => Math.abs(dot(m, p.d)) < 1e-4).length;
+    let pg;
+    if (perp >= N) pg = 'D' + N + (sh ? 'h' : sv >= N ? 'd' : '');
+    else pg = sh ? 'C' + N + 'h' : sv >= N ? 'C' + N + 'v' : p.s === 2*N ? 'S' + 2*N : 'C' + N;
+    return { pg, principal: p.d };
+  }
+  const pgHTML = pg => pg.replace(/^([A-Z])(.*)$/, (m, a, b) => b ? `<i>${a}</i><sub>${b}</sub>` : `<i>${a}</i>`);
+  function analyse(pts) { const sym = findSymmetry(pts); const g = pointGroup(sym); return { ...sym, ...g, pts: pts.map(q => q.p) }; }
+
+  /* Gruppenoperationen als Permutationen (für Isomer-Kanonisierung) */
+  function groupPerms(pts, sym) {
+    const mats = [[[1,0,0],[0,1,0],[0,0,1]]];
+    if (sym.inv) mats.push([[-1,0,0],[0,-1,0],[0,0,-1]]);
+    for (const m of sym.planes) mats.push(reflM(m));
+    for (const a of sym.axes) {
+      if (a.n >= 2 && isFinite(a.n)) for (let k = 1; k < a.n; k++) mats.push(rotM(a.d, 2*Math.PI*k/a.n));
+      if (a.s >= 3) for (let k = 1; k < 2*a.s; k++) mats.push(mm(reflM(a.d), rotM(a.d, 2*Math.PI*k/a.s)));
+    }
+    const set = new Map();
+    for (const M of mats) { const p = permOf(M, pts); if (p) set.set(p.join(','), p); }
+    // Abschluss
+    let grew = true;
+    while (grew) { grew = false; const cur = [...set.values()]; for (const a of cur) for (const b of cur) { const c = a.map(i => b[i]); const k = c.join(','); if (!set.has(k)) { set.set(k, c); grew = true; } } }
+    return [...set.values()];
+  }
+
+  /* ---------- Kandidaten ---------- */
+  function combos(n, k) { const out = []; const rec = (s, acc) => { if (acc.length === k) { out.push(acc.slice()); return; } for (let i = s; i < n; i++) { acc.push(i); rec(i + 1, acc); acc.pop(); } }; rec(0, []); return out; }
+  function candidates(sn, m) {
+    const e = sn - m;
+    const polys = POLY[sn];
+    if (e === 0) return polys.map((P, i) => ({ id: P.id, poly: P, pos: P.v, types: P.v.map(() => 'X'), label: P.name, isVSEPR: i === 0 }));
+    const P = polys[0];
+    const pts = P.v.map(p => ({ p, t: 'V' }));
+    const perms = groupPerms(pts, findSymmetry(pts));
+    const seen = new Map();
+    for (const c of combos(P.v.length, e)) {
+      const key = perms.map(pm => c.map(i => pm[i]).sort((a, b) => a - b).join(',')).sort()[0];
+      if (!seen.has(key)) seen.set(key, c);
+    }
+    // Lagen (ax/äq) über Bahnen
+    const axial = P.v.map(v => Math.abs(v[2]) > 0.999 && P.v.some(w => Math.abs(w[2]) < 1e-6));
+    return [...seen.values()].map((c, i) => {
+      const types = P.v.map((_, j) => (c.includes(j) ? 'E' : 'X'));
+      return { id: 'i' + i, poly: P, pos: P.v, types, lp: c, label: lpLabel(P, c, axial) };
+    });
+  }
+  function lpLabel(P, c, axial) {
+    if (c.length > P.v.length / 2) { const x = P.v.map((_, i) => i).filter(i => !c.includes(i)); return 'X: ' + lpLabel(P, x, axial).replace(/LP–LP/, 'X–A–X'); }
+    const ang = (i, j) => String(Math.round(10 * Math.acos(Math.max(-1, Math.min(1, dot(P.v[i], P.v[j])))) / D) / 10).replace('.', ',');
+    const hasAx = (P.id === 'tbp' || P.id === 'pbp');
+    let s = '';
+    if (hasAx) {
+      const a = c.filter(i => axial[i]).length, q = c.length - a;
+      s = [a ? `${a}× axial` : '', q ? `${q}× äquatorial` : ''].filter(Boolean).join(' + ');
+    } else s = c.length === 1 ? 'eine Ecke' : '';
+    if (c.length >= 2) {
+      const al = []; for (let x = 0; x < c.length; x++) for (let y = x + 1; y < c.length; y++) al.push(ang(c[x], c[y]));
+      const u = [...new Set(al)];
+      let tag = '';
+      if (P.id === 'oh' && c.length === 2) tag = al[0] === '180' ? 'trans' : 'cis';
+      if (P.id === 'oh' && c.length === 3) tag = u.includes('180') ? 'mer' : 'fac';
+      s = [tag, s].filter(Boolean).join(', ') + ` · LP–LP ${al.map(a => a + '°').join(', ')}`;
+    }
+    return s.replace(/^ · /, '');
+  }
+
+  /* ---------- Kontakte & Bilanz ---------- */
+  const wts = s => ({ EE: s*s, EX: s, XX: 1 });
+  const pairType = (a, b) => (a === 'E' && b === 'E' ? 'EE' : a === 'E' || b === 'E' ? 'EX' : 'XX');
+  function contacts(pos, types) {
+    const out = [];
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+      const c = Math.max(-1, Math.min(1, dot(pos[i], pos[j])));
+      out.push({ i, j, ang: Math.acos(c) / D, d: len(sub(pos[i], pos[j])), type: pairType(types[i], types[j]) });
+    }
+    return out;
+  }
+  function bins(cands) { // gemeinsame Winkelklassen
+    const all = []; for (const c of cands) for (const k of contacts(c.pos, c.types)) all.push(k.ang);
+    all.sort((a, b) => a - b);
+    const b = []; for (const a of all) if (!b.length || a - b[b.length - 1].max > 0.6) b.push({ min: a, max: a }); else b[b.length - 1].max = a;
+    return b.map(x => ({ ang: (x.min + x.max) / 2 }));
+  }
+  const binOf = (B, a) => B.findIndex(x => Math.abs(x.ang - a) < 0.9);
+  function matrix(c, B) {
+    const M = { EE: B.map(() => 0), EX: B.map(() => 0), XX: B.map(() => 0) };
+    for (const k of contacts(c.pos, c.types)) M[k.type][binOf(B, k.ang)]++;
+    return M;
+  }
+  const lexKey = M => M.EE.flatMap((_, i) => [M.EE[i], M.EX[i]]);
+  const lexCmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+  function modelSum(pos, types, w, k) {
+    const part = { EE: 0, EX: 0, XX: 0 };
+    for (const c of contacts(pos, types)) part[c.type] += w[c.type] / Math.pow(c.d, k);
+    return { total: part.EE + part.EX + part.XX, part };
+  }
+  function relax(pos, types, w, k, iters = 4000) {
+    let p = pos.map(v => v.slice());
+    const n = p.length; let eta = 0.02;
+    for (let it = 0; it < iters; it++) {
+      const g = p.map(() => [0, 0, 0]);
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const d = sub(p[i], p[j]), r = len(d), f = k * w[pairType(types[i], types[j])] / Math.pow(r, k + 2);
+        for (let c = 0; c < 3; c++) { g[i][c] += f * d[c]; g[j][c] -= f * d[c]; }
+      }
+      let mx = 0;
+      p = p.map((q, i) => { const t = sub(g[i], sc(q, dot(q, g[i]))); mx = Math.max(mx, len(t)); return nrm(add(q, sc(t, eta))); });
+      if (mx < 1e-7) break;
+    }
+    return p;
+  }
+
+  /* ---------- Namen ---------- */
+  const SN_NAME = { 2: 'linear', 3: 'trigonal-planar', 4: 'tetraedrisch', 5: 'trigonal-bipyramidal', 6: 'oktaedrisch', 7: 'pentagonal-bipyramidal', 8: 'quadratisch-antiprismatisch', 9: 'dreifach überkappt trigonal-prismatisch', 10: 'zweifach überkappt quadratisch-antiprismatisch', 11: 'Thomson-11 (C2v)', 12: 'ikosaedrisch' };
+  const SHAPE = {
+    '2:D∞h': 'linear', '2:C∞v': 'linear', '2:C2v': 'gewinkelt',
+    '3:D3h': 'trigonal-planar', '3:C3v': 'trigonal-pyramidal', '3:C2v': 'T-förmig', '3:Cs': 'unsymmetrisch',
+    '4:Td': 'tetraedrisch', '4:C2v': 'wippenförmig („Sägebock“)', '4:D4h': 'quadratisch-planar', '4:C3v': 'trigonal-pyramidal (gestreckt)', '4:Cs': 'unsymmetrisch', '4:C4v': 'quadratisch-pyramidal ohne Spitze',
+    '5:D3h': 'trigonal-bipyramidal', '5:C4v': 'quadratisch-pyramidal', '5:D5h': 'pentagonal-planar', '5:C2v': 'unregelmäßig', '5:Cs': 'unsymmetrisch',
+    '6:Oh': 'oktaedrisch', '6:C5v': 'pentagonal-pyramidal', '6:D3h': 'trigonal-prismatisch', '6:C2v': 'unregelmäßig', '6:Cs': 'unsymmetrisch',
+    '7:D5h': 'pentagonal-bipyramidal',
+  };
+  const shapeName = (m, pg, polyName) => SHAPE[m + ':' + pg] || (m >= 7 ? polyName : `Punktgruppe ${pgHTML(pg)}`);
+
+  return { wts, POLY, D, dot, cross, sub, add, sc, len, nrm, rotM, mul, analyse, pgHTML, candidates, contacts, bins, binOf, matrix, lexKey, lexCmp, modelSum, relax, SN_NAME, shapeName };
+})();
+if (typeof module !== 'undefined') module.exports = VS;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+/* ---------- Sprachen ---------- */
+let LANG = 'en';
+const tr = (de, en) => (LANG === 'de' ? de : en);
+const I18N = {
+  title: ['VSEPR-Explorer', 'VSEPR Explorer'],
+  proto: ['Prototyp 0.4', 'Prototype 0.4'],
+  subtitle: ['Vom Elektronenpaar-Polyeder zur Molekülgestalt: Welche Anordnung hat die kleinste Abstoßung, welche Symmetrie bleibt übrig, und wie gut stimmt das mit dem Experiment überein?', 'From electron-pair polyhedron to molecular shape: which arrangement has the least repulsion, which symmetry remains, and how well does it agree with experiment?'],
+  expBtn: ['Expertenmodus', 'Expert mode'],
+  expTitle: ['Spielmodell, Modellsummen und alternative Polyeder einblenden', 'Show toy model, model sums and alternative polyhedra'],
+  gallery: ['Galerie', 'Gallery'], gPrev: ['Galerie zurück', 'Gallery back'], gNext: ['Galerie weiter', 'Gallery forward'],
+  tlEp: ['Elektronenpaare', 'Electron pairs'], tlType: ['Typ', 'Type'], tlView: ['Ansicht', 'View'],
+  vBase: ['Grundtyp', 'Electron geometry'], vBaseTitle: ['Polyeder aller Elektronenpaare (bindend und frei)', 'Polyhedron of all electron pairs (bonding and lone)'], vMol: ['Molekül', 'Molecule'],
+  tlGeo: ['Geometrie', 'Geometry'], gIdeal: ['ideal', 'ideal'], gExp: ['gemessen', 'measured'], gModel: ['Spielmodell', 'Toy model'],
+  tlShow: ['Zeigen', 'Show'], tPoly: ['Polyeder', 'Polyhedron'], tLp: ['freie Paare', 'lone pairs'],
+  loading: ['3D-Ansicht wird geladen …', 'Loading 3D view …'],
+  vReset: ['Standard', 'Reset view'], vTop: ['‖ Hauptachse', '‖ Principal axis'], vTopTitle: ['Blick entlang der Hauptachse', 'View along the principal axis'],
+  hint: ['Ziehen dreht · Mausrad/zwei Finger zoomen', 'Drag to rotate · wheel/two fingers to zoom'],
+  symH: ['Symmetrieelemente', 'Symmetry elements'], sAll: ['alle', 'all'], tLab: ['Beschriftung', 'Labels'],
+  playNote: ['▶ führt die Symmetrieoperation vor; wiederholtes Antippen nimmt das nächste Element derselben Sorte.', '▶ performs the symmetry operation; tapping again takes the next element of the same kind.'],
+  balH: ['Abstoßungsbilanz', 'Repulsion balance'],
+  balLead: ['Alle Paare von Elektronenpaaren, gezählt nach Typ und Winkel. Entscheidend sind die engen Kontakte: LP–LP &gt; LP–BP &gt; BP–BP und 90° ≫ 120° &gt; 180°. Spaltenkopf oder Zelle antippen zeigt die Kontakte im Modell.', 'All pairs of electron pairs, counted by type and angle. The close contacts decide: LP–LP &gt; LP–BP &gt; BP–BP and 90° ≫ 120° &gt; 180°. Tap a column header or cell to see the contacts in the model.'],
+  toyH: ['Spielmodell', 'Toy model'],
+  toyLead: ['Jedes Paar trägt w / d<sup>k</sup> bei (d = Abstand auf der Einheitskugel). Ein freies Paar ist „s-mal so groß“: w(LP–LP) = s², w(LP–BP) = s, w(BP–BP) = 1.', 'Each pair contributes w / d<sup>k</sup> (d = distance on the unit sphere). A lone pair is “s times as large”: w(LP–LP) = s², w(LP–BP) = s, w(BP–BP) = 1.'],
+  sLab: ['Größe eines freien Paars', 'Size of a lone pair'], kLab: ['Steilheit', 'Steepness'],
+  limH: ['Grenzen des Modells', 'Limits of the model'],
+  limBody: [`<ul>
+<li><b>Schwere Zentralatome:</b> PH<sub>3</sub>, H<sub>2</sub>S und Verwandte haben Winkel nahe 90°, weit unter dem Tetraederwinkel. Zwei Effekte wirken zusammen: Das große, diffuse freie Paar beansprucht viel Raum und drückt die Bindungen zusammen. Im Orbitalbild sind es fast reine p-Bindungen, der s-Anteil steckt im freien Paar. Zugleich bremst nichts den Winkel: Nach dem LCP-Modell (Ligand Close Packing) berühren sich kleine Liganden um ein großes Zentralatom erst bei viel kleineren Winkeln.</li>
+<li><b>Ligand–Ligand-Abstoßung:</b> Cl<sub>2</sub>O hat trotz zweier freier Paare einen Winkel über 109,5°.</li>
+<li><b>Stereochemisch inaktive freie Paare:</b> [TeCl<sub>6</sub>]<sup>2−</sup> ist regulär oktaedrisch.</li>
+<li><b>7 Elektronenpaare sind mehrdeutig:</b> Pentagonale Bipyramide, überkapptes Oktaeder und überkapptes trigonales Prisma liegen energetisch nah beieinander. XeF<sub>6</sub> ist in der Gasphase ein verzerrtes, fluktuierendes Oktaeder.</li>
+<li><b>Ab 8 Elektronenpaaren</b> gibt es keine stereochemisch aktiven freien Paare mehr. Dort zeigt die App Polyeder als „Punkte auf der Kugel“ (Thomson-Problem, Kepert-Modell) und vergleicht chemisch wichtige Alternativen.</li>
+<li><b>Spielmodell:</b> Die Relaxation trifft NH<sub>3</sub>, H<sub>2</sub>O und ClF<sub>3</sub> gut, versagt aber beim äquatorialen Winkel von SF<sub>4</sub>. Ein reines Punkte-auf-der-Kugel-Modell kennt keine Bindungen.</li>
+<li><b>Keulen-Darstellung:</b> Die „Hasenohren“ der freien Paare sind ein Modellbild. NBO-Rechnungen zeigen, dass die beiden freien Paare von H<sub>2</sub>O nicht gleichwertig sind [6].</li>
+</ul>
+<p class="muted" style="margin-top:10px">Experimentelle Winkel: übliche Gasphasen- bzw. Lehrbuchwerte (z. B. nach Gillespie &amp; Hargittai [1]); Einzelbelege werden für die Endfassung ergänzt. Einzeln belegt ist bisher nur [XeF<sub>5</sub>]<sup>−</sup> [5]. Die Experiment-Geometrie übernimmt nur die Winkel; die Bindungslängen sind schematisch.</p>`,
+`<ul>
+<li><b>Heavy central atoms:</b> PH<sub>3</sub>, H<sub>2</sub>S and relatives have angles close to 90°, far below the tetrahedral angle. Two effects work together: the large, diffuse lone pair takes up much space and pushes the bonds together. In the orbital picture these are almost pure p bonds, with the s character in the lone pair. At the same time nothing stops the angle from closing: according to the LCP model (ligand close packing), small ligands around a large central atom only touch at much smaller angles.</li>
+<li><b>Ligand–ligand repulsion:</b> Cl<sub>2</sub>O has an angle above 109.5° despite two lone pairs.</li>
+<li><b>Stereochemically inactive lone pairs:</b> [TeCl<sub>6</sub>]<sup>2−</sup> is a regular octahedron.</li>
+<li><b>7 electron pairs are ambiguous:</b> pentagonal bipyramid, capped octahedron and capped trigonal prism are close in energy. In the gas phase XeF<sub>6</sub> is a distorted, fluxional octahedron.</li>
+<li><b>From 8 electron pairs on</b> there are no stereochemically active lone pairs. There the app shows polyhedra as “points on a sphere” (Thomson problem, Kepert model) and compares chemically relevant alternatives.</li>
+<li><b>Toy model:</b> the relaxation reproduces NH<sub>3</sub>, H<sub>2</sub>O and ClF<sub>3</sub> well but fails for the equatorial angle of SF<sub>4</sub>. A pure points-on-a-sphere model knows nothing about bonds.</li>
+<li><b>Lobe picture:</b> the “rabbit ears” of the lone pairs are a model image. NBO calculations show that the two lone pairs of H<sub>2</sub>O are not equivalent [6].</li>
+</ul>
+<p class="muted" style="margin-top:10px">Experimental angles: common gas-phase or textbook values (e.g. after Gillespie &amp; Hargittai [1]); individual references will be added for the final version. So far only [XeF<sub>5</sub>]<sup>−</sup> is referenced individually [5]. The experimental geometry takes over only the angles; bond lengths are schematic.</p>`],
+  refH: ['Literatur', 'References'],
+  refs: [null, null],
+  footer: ['VSEPR-Explorer · Prototyp 0.4, Dezember 2026', 'VSEPR Explorer · Prototype 0.4, December 2026'],
+};
+const REFS = (q1, q2, re) => `<li>R. J. Gillespie, I. Hargittai, <i>The VSEPR Model of Molecular Geometry</i>, Allyn &amp; Bacon, Boston 1991 (${re} Dover 2012).</li>
+<li>R. J. Gillespie, E. A. Robinson, ${q1}Models of molecular geometry${q2}, <i>Chem. Soc. Rev.</i> <b>2005</b>, 34, 396–407. <a href="https://doi.org/10.1039/B405359C">doi:10.1039/B405359C</a></li>
+<li>R. J. Gillespie, ${q1}Fifty years of the VSEPR model${q2}, <i>Coord. Chem. Rev.</i> <b>2008</b>, 252, 1315–1327.</li>
+<li>R. J. Gillespie, E. A. Robinson, ${q1}The importance of ligand–ligand interactions for molecular geometry and the ligand close-packing model${q2}, <i>C. R. Chimie</i> <b>2005</b>, 8, 1631–1644. <a href="https://doi.org/10.1016/j.crci.2005.03.006">doi:10.1016/j.crci.2005.03.006</a></li>
+<li>K. O. Christe, E. C. Curtis, D. A. Dixon, H. P. Mercier, J. C. P. Sanders, G. J. Schrobilgen, ${q1}The pentafluoroxenate(IV) anion, XeF<sub>5</sub><sup>−</sup>: the first example of a pentagonal planar AX<sub>5</sub> species${q2}, <i>J. Am. Chem. Soc.</i> <b>1991</b>, 113, 3351–3361. <a href="https://doi.org/10.1021/ja00009a021">doi:10.1021/ja00009a021</a></li>
+<li>A. E. Clauss, F. Weinhold et al., ${q1}Rabbit-ears hybrids, VSEPR sterics, and other orbital anachronisms${q2}, <i>Chem. Educ. Res. Pract.</i> <b>2014</b>, 15, 417–434.</li>`;
+I18N.refs = [REFS('„', '“', 'Nachdruck'), REFS('“', '”', 'reprint')];
+const POLY_EN = { lin: 'linear', trig: 'trigonal planar', td: 'tetrahedron', sq: 'square (planar)', tbp: 'trigonal bipyramid', sp: 'square pyramid', oh: 'octahedron', tp: 'trigonal prism', pbp: 'pentagonal bipyramid', sa: 'square antiprism', cube: 'cube', ttp: 'tricapped trigonal prism', bsa: 'bicapped square antiprism', t11: 'Thomson polyhedron (N = 11)', ico: 'icosahedron', cubo: 'cuboctahedron (ccp)', acubo: 'anticuboctahedron (hcp)' };
+const SHAPE_EN = { 'linear': 'linear', 'gewinkelt': 'bent', 'trigonal-planar': 'trigonal planar', 'trigonal-pyramidal': 'trigonal pyramidal', 'T-förmig': 'T-shaped', 'unsymmetrisch': 'unsymmetrical', 'unregelmäßig': 'irregular', 'tetraedrisch': 'tetrahedral', 'wippenförmig („Sägebock“)': 'seesaw', 'quadratisch-planar': 'square planar', 'trigonal-pyramidal (gestreckt)': 'trigonal pyramidal (elongated)', 'quadratisch-pyramidal ohne Spitze': 'square pyramidal without apex', 'trigonal-bipyramidal': 'trigonal bipyramidal', 'quadratisch-pyramidal': 'square pyramidal', 'pentagonal-planar': 'pentagonal planar', 'oktaedrisch': 'octahedral', 'pentagonal-pyramidal': 'pentagonal pyramidal', 'trigonal-prismatisch': 'trigonal prismatic', 'pentagonal-bipyramidal': 'pentagonal bipyramidal' };
+const polyName = P => (LANG === 'de' ? P.name : POLY_EN[P.id] || P.name);
+const lpL = s => (LANG === 'de' ? s : s.replace(/äquatorial/g, 'equatorial').replace(/eine Ecke/g, 'one vertex').replace(/(\d),(\d)/g, '$1.$2'));
+const MOL_EN = {
+  g10: { f: '10 points', exp: 'Thomson minimum' }, g11: { f: '11 points', exp: 'Thomson minimum' }, ico: { f: 'Icosahedron', exp: 'Thomson minimum' },
+  nias: { f: 'NiAs type', exp: 'As surrounded trigonal-prismatically by Ni', note: 'solid state, not a VSEPR question' },
+  cscl: { f: 'CsCl type', exp: 'Cs⁺ surrounded cubically by Cl⁻', note: 'ionic crystal: packing, not electron pairs' },
+  ptcl4: { exp: 'Cl–Pt–Cl 90°, square planar', note: 'd<sup>8</sup> transition metal: not a VSEPR case, the ligand field decides' },
+  xef6: { exp: 'not <i>C</i><sub>5v</sub>: distorted octahedron (≈ <i>C</i><sub>3v</sub>)', note: 'fluxional; parent geometry for 7 electron pairs is ambiguous' },
+  tecl6: { exp: 'regular octahedron (<i>O</i><sub>h</sub>)', note: 'lone pair stereochemically inactive' },
+  xef8: { exp: '≈ square antiprism', note: 'lone pair inactive' },
+  cu: { exp: 'cuboctahedron', note: 'coordination in cubic close packing' }, mg: { exp: 'anticuboctahedron', note: 'coordination in hexagonal close packing' },
+  so2: { note: 'only slightly below 120°: double-bond domains are large, too' },
+  ph3: { note: 'close to 90°: large, diffuse lone pair (almost pure p bonds); the ligands do not touch (LCP)' },
+  h2s: { note: 'close to 90° (like PH<sub>3</sub>)' },
+  cl2o: { note: 'larger than the tetrahedral angle: ligand–ligand repulsion' },
+  pcl5: { note: 'in the solid [PCl<sub>4</sub>]<sup>+</sup>[PCl<sub>6</sub>]<sup>−</sup>' },
+  sf4: { note: 'both angles bent away from the lone pair' },
+  if7: { note: 'fluxional, slightly distorted' },
+  xef5: { note: 'first pentagonal planar AX<sub>5</sub>E<sub>2</sub> species [5]' },
+  reh9: { note: 'transition metal' },
+};
+const autoEn = s => s.replace(/(\d),(\d)/g, '$1.$2').replace(/äq/g, 'eq').replace(/Gasphase/g, 'gas phase');
+// Idealwinkel des VSEPR-Grundtyps (ohne Verzerrung durch freie Paare) – Gegenstück zur Zeile mit den gemessenen Werten
+const IDEAL = { co2: 'O–C–O 180°', becl2: 'Cl–Be–Cl 180°', bf3: 'F–B–F 120°', so3: 'O–S–O 120°', so2: 'O–S–O 120°', o3: 'O–O–O 120°',
+  ch4: 'H–C–H 109,47°', sif4: 'F–Si–F 109,47°', nh3: 'H–N–H 109,47°', nf3: 'F–N–F 109,47°', ph3: 'H–P–H 109,47°', h2o: 'H–O–H 109,47°',
+  of2: 'F–O–F 109,47°', h2s: 'H–S–H 109,47°', cl2o: 'Cl–O–Cl 109,47°', ptcl4: 'Cl–Pt–Cl 90°', pf5: '90° (ax–äq), 120° (äq–äq)', pcl5: '90° (ax–äq), 120° (äq–äq)',
+  sf4: 'F<sub>ax</sub>–S–F<sub>ax</sub> 180°, F<sub>äq</sub>–S–F<sub>äq</sub> 120°', clf3: 'F<sub>ax</sub>–Cl–F<sub>äq</sub> 90°', brf3: 'F<sub>ax</sub>–Br–F<sub>äq</sub> 90°',
+  xef2: 'F–Xe–F 180°', i3: 'I–I–I 180°', sf6: 'F–S–F 90°', pf6: 'F–P–F 90°', brf5: 'F<sub>ax</sub>–Br–F<sub>bas</sub> 90°', if5: 'F<sub>ax</sub>–I–F<sub>bas</sub> 90°',
+  xef4: 'F–Xe–F 90°', icl4: 'Cl–I–Cl 90°', if7: '72° (äq–äq), 90° (ax–äq)', xef5: 'F–Xe–F 72°' };
+const idealTxt = m => IDEAL[m.id] ? (LANG === 'de' ? IDEAL[m.id] : autoEn(IDEAL[m.id])) : null;
+const mt = (m, f) => (LANG === 'de' ? m[f] : (MOL_EN[m.id] && MOL_EN[m.id][f]) ?? (m[f] ? autoEn(m[f]) : m[f]));
+const EPNAME_EN = { 2: 'linear', 3: 'trigonal planar', 4: 'tetrahedral', 5: 'trigonal bipyramidal', 6: 'octahedral', 7: 'pentagonal bipyramidal', 8: 'antiprism, cube', 9: 'capped prism', 10: 'capped antiprism', 11: 'Thomson', 12: 'icosahedron, cuboctahedron' };
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  const k = LANG === 'de' ? 0 : 1;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = I18N[el.dataset.i18n][k]; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = I18N[el.dataset.i18nHtml][k]; });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = I18N[el.dataset.i18nTitle][k]; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', I18N[el.dataset.i18nAria][k]); });
+  document.title = I18N.title[k];
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+}
+const SUB = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const DE = x => (LANG === 'de' ? String(x).replace('.', ',') : String(x));
+const fmtA = a => (Math.abs(a - Math.round(a)) < 0.05 ? Math.round(a) : DE(a.toFixed(1))) + '°';
+const ORDER = { C1: 1, Cs: 2, Ci: 2, Td: 24, Oh: 48, Ih: 120, T: 12, Th: 24, O: 24, I: 60 };
+const gOrder = pg => { if (ORDER[pg]) return ORDER[pg]; if (/∞/.test(pg)) return Infinity; const m = pg.match(/^([CDS])(\d+)([a-z]*)$/); if (!m) return null; const n = +m[2]; if (m[1] === 'S') return n; if (m[1] === 'C') return m[3] ? 2 * n : n; return m[3] ? 4 * n : 2 * n; };
+const AXE = (m, e) => `AX<sub>${m}</sub>${e ? `E${e > 1 ? `<sub>${e}</sub>` : ''}` : ''}`;
+const AXEtxt = (m, e) => `AX${m}` + (e ? `E${e > 1 ? e : ''}` : '');
+const parseT = t => { const m = t.match(/^AX(\d+)(E(\d*))?$/); const x = +m[1], e = m[2] ? (m[3] ? +m[3] : 1) : 0; return { m: x, e, ep: x + e }; };
+
+/* Elemente: Farbe (Jmol-nah), Darstellungsradius */
+const EL = { H: ['#f4f4f4', .17], B: ['#ffb5b5', .26], C: ['#8f8f8f', .27], N: ['#3050f8', .26], O: ['#ff2a1a', .25], F: ['#90e050', .23], Si: ['#f0c8a0', .32], P: ['#ff8000', .32], S: ['#e3c21b', .32], Cl: ['#2fd12f', .29], Be: ['#c2ff00', .25], Br: ['#a62929', .33], I: ['#940094', .37], Xe: ['#429eb0', .38], Te: ['#d47a00', .37], Re: ['#267dab', .37], Cu: ['#c88033', .33], Mg: ['#8ad000', .34], Cs: ['#57178f', .42], Ni: ['#50d050', .31], As: ['#bd80e3', .32], Pt: ['#d0d0e0', .36], M: ['#8a909c', .32], X: ['#b8bcc4', .24] };
+
+/* Galerie: reale Beispiele, geordnet nach Zahl der Elektronenpaare und Typ.
+   geo: Experiment-Geometrie aus Winkeln (Gasphasen-/Lehrbuchwerte) */
+const MOL = [
+  { id: 'co2', f: 'CO<sub>2</sub>', A: 'C', X: 'O', t: 'AX2', exp: 'O–C–O 180°', geo: { k: 'ideal' } },
+  { id: 'becl2', f: 'BeCl<sub>2</sub>', A: 'Be', X: 'Cl', t: 'AX2', exp: 'Cl–Be–Cl 180° (Gasphase)', geo: { k: 'ideal' } },
+  { id: 'bf3', f: 'BF<sub>3</sub>', A: 'B', X: 'F', t: 'AX3', exp: 'F–B–F 120°', geo: { k: 'ideal' } },
+  { id: 'so3', f: 'SO<sub>3</sub>', A: 'S', X: 'O', t: 'AX3', exp: 'O–S–O 120° (Gasphase)', geo: { k: 'ideal' } },
+  { id: 'so2', f: 'SO<sub>2</sub>', A: 'S', X: 'O', t: 'AX2E', exp: 'O–S–O 119,3°', note: 'nur wenig unter 120°: Doppelbindungsdomänen sind ebenfalls groß', geo: { k: 'bent', a: 119.3 } },
+  { id: 'o3', f: 'O<sub>3</sub>', A: 'O', X: 'O', t: 'AX2E', exp: 'O–O–O 116,8°', geo: { k: 'bent', a: 116.8 } },
+  { id: 'ch4', f: 'CH<sub>4</sub>', A: 'C', X: 'H', t: 'AX4', exp: 'H–C–H 109,47°', geo: { k: 'ideal' } },
+  { id: 'sif4', f: 'SiF<sub>4</sub>', A: 'Si', X: 'F', t: 'AX4', exp: 'F–Si–F 109,47°', geo: { k: 'ideal' } },
+  { id: 'nh3', f: 'NH<sub>3</sub>', A: 'N', X: 'H', t: 'AX3E', exp: 'H–N–H 106,7°', geo: { k: 'pyr', a: 106.7 } },
+  { id: 'nf3', f: 'NF<sub>3</sub>', A: 'N', X: 'F', t: 'AX3E', exp: 'F–N–F 102,2°', geo: { k: 'pyr', a: 102.2 } },
+  { id: 'ph3', f: 'PH<sub>3</sub>', A: 'P', X: 'H', t: 'AX3E', exp: 'H–P–H 93,3°', note: 'nahe 90°: großes, diffuses freies Paar (fast reine p-Bindungen); die Liganden berühren sich nicht (LCP)', dev: 1, geo: { k: 'pyr', a: 93.3 } },
+  { id: 'h2o', f: 'H<sub>2</sub>O', A: 'O', X: 'H', t: 'AX2E2', exp: 'H–O–H 104,5°', geo: { k: 'bent', a: 104.5 } },
+  { id: 'of2', f: 'OF<sub>2</sub>', A: 'O', X: 'F', t: 'AX2E2', exp: 'F–O–F 103,1°', geo: { k: 'bent', a: 103.1 } },
+  { id: 'h2s', f: 'H<sub>2</sub>S', A: 'S', X: 'H', t: 'AX2E2', exp: 'H–S–H 92,1°', note: 'nahe 90° (wie PH<sub>3</sub>)', dev: 1, geo: { k: 'bent', a: 92.1 } },
+  { id: 'cl2o', f: 'Cl<sub>2</sub>O', A: 'O', X: 'Cl', t: 'AX2E2', exp: 'Cl–O–Cl 110,9°', note: 'größer als der Tetraederwinkel: Ligand–Ligand-Abstoßung', dev: 1, geo: { k: 'bent', a: 110.9 } },
+  { id: 'ptcl4', xp: 1, f: '[PtCl<sub>4</sub>]<sup>2−</sup>', A: 'Pt', X: 'Cl', t: 'AX4', poly: 'sq', exp: 'Cl–Pt–Cl 90°, quadratisch-planar', note: 'd<sup>8</sup>-Übergangsmetall: kein VSEPR-Fall, Ligandenfeld entscheidet', dev: 1, geo: { k: 'ideal' } },
+  { id: 'pf5', f: 'PF<sub>5</sub>', A: 'P', X: 'F', t: 'AX5', exp: '90° (ax–äq), 120° (äq–äq)', geo: { k: 'ideal' } },
+  { id: 'pcl5', f: 'PCl<sub>5</sub>', A: 'P', X: 'Cl', t: 'AX5', exp: '<i>D</i><sub>3h</sub> (Gasphase)', note: 'im Festkörper [PCl<sub>4</sub>]<sup>+</sup>[PCl<sub>6</sub>]<sup>−</sup>', geo: { k: 'ideal' } },
+  { id: 'sf4', f: 'SF<sub>4</sub>', A: 'S', X: 'F', t: 'AX4E', exp: 'F<sub>ax</sub>–S–F<sub>ax</sub> 173,1°, F<sub>äq</sub>–S–F<sub>äq</sub> 101,6°', note: 'beide Winkel vom freien Paar weggebogen', geo: { k: 'sf4', ax: 173.1, eq: 101.6 } },
+  { id: 'clf3', f: 'ClF<sub>3</sub>', A: 'Cl', X: 'F', t: 'AX3E2', exp: 'F<sub>ax</sub>–Cl–F<sub>äq</sub> 87,5°', geo: { k: 'tshape', a: 87.5 } },
+  { id: 'brf3', f: 'BrF<sub>3</sub>', A: 'Br', X: 'F', t: 'AX3E2', exp: 'F<sub>ax</sub>–Br–F<sub>äq</sub> 86,2°', geo: { k: 'tshape', a: 86.2 } },
+  { id: 'xef2', f: 'XeF<sub>2</sub>', A: 'Xe', X: 'F', t: 'AX2E3', exp: 'F–Xe–F 180°', geo: { k: 'ideal' } },
+  { id: 'i3', f: 'I<sub>3</sub><sup>−</sup>', A: 'I', X: 'I', t: 'AX2E3', exp: 'I–I–I 180°', geo: { k: 'ideal' } },
+  { id: 'sf6', f: 'SF<sub>6</sub>', A: 'S', X: 'F', t: 'AX6', exp: 'F–S–F 90°', geo: { k: 'ideal' } },
+  { id: 'pf6', f: '[PF<sub>6</sub>]<sup>−</sup>', A: 'P', X: 'F', t: 'AX6', exp: 'F–P–F 90°', geo: { k: 'ideal' } },
+  { id: 'nias', xp: 1, f: 'NiAs-Typ', A: 'As', X: 'Ni', t: 'AX6', poly: 'tp', exp: 'As trigonal-prismatisch von Ni umgeben', note: 'Festkörper, keine VSEPR-Frage', geo: { k: 'ideal' } },
+  { id: 'brf5', f: 'BrF<sub>5</sub>', A: 'Br', X: 'F', t: 'AX5E', exp: 'F<sub>ax</sub>–Br–F<sub>bas</sub> 84,8°', geo: { k: 'sqpyr', a: 84.8 } },
+  { id: 'if5', f: 'IF<sub>5</sub>', A: 'I', X: 'F', t: 'AX5E', exp: 'F<sub>ax</sub>–I–F<sub>bas</sub> 81,9°', geo: { k: 'sqpyr', a: 81.9 } },
+  { id: 'xef4', f: 'XeF<sub>4</sub>', A: 'Xe', X: 'F', t: 'AX4E2', exp: 'F–Xe–F 90°', geo: { k: 'ideal' } },
+  { id: 'icl4', f: '[ICl<sub>4</sub>]<sup>−</sup>', A: 'I', X: 'Cl', t: 'AX4E2', exp: 'Cl–I–Cl 90°', geo: { k: 'ideal' } },
+  { id: 'if7', f: 'IF<sub>7</sub>', A: 'I', X: 'F', t: 'AX7', exp: '≈ <i>D</i><sub>5h</sub>', note: 'fluktuierend, leicht verzerrt', geo: { k: 'ideal' } },
+  { id: 'xef6', f: 'XeF<sub>6</sub>', A: 'Xe', X: 'F', t: 'AX6E', exp: 'kein <i>C</i><sub>5v</sub>: verzerrtes Oktaeder (≈ <i>C</i><sub>3v</sub>)', note: 'fluktuierend; Grundtyp bei 7 Elektronenpaaren mehrdeutig', dev: 1, geo: null },
+  { id: 'tecl6', f: '[TeCl<sub>6</sub>]<sup>2−</sup>', A: 'Te', X: 'Cl', t: 'AX6E', exp: 'regulär oktaedrisch (<i>O</i><sub>h</sub>)', note: 'freies Paar stereochemisch inaktiv', dev: 1, geo: { k: 'oh' } },
+  { id: 'xef5', f: '[XeF<sub>5</sub>]<sup>−</sup>', A: 'Xe', X: 'F', t: 'AX5E2', exp: 'F–Xe–F 71,5–72,3°', note: 'erstes pentagonal-planares AX<sub>5</sub>E<sub>2</sub>-Teilchen [5]', geo: { k: 'ideal' } },
+  { id: 'xef8', f: '[XeF<sub>8</sub>]<sup>2−</sup>', A: 'Xe', X: 'F', t: 'AX8', exp: '≈ quadratisches Antiprisma', note: 'freies Paar inaktiv', geo: { k: 'ideal' } },
+  { id: 'cscl', xp: 1, f: 'CsCl-Typ', A: 'Cs', X: 'Cl', t: 'AX8', poly: 'cube', exp: 'Cs⁺ würfelförmig von Cl⁻ umgeben', note: 'Ionenkristall: Packung, nicht Elektronenpaare', geo: { k: 'ideal' } },
+  { id: 'reh9', f: '[ReH<sub>9</sub>]<sup>2−</sup>', A: 'Re', X: 'H', t: 'AX9', exp: '≈ <i>D</i><sub>3h</sub>', note: 'Übergangsmetall', geo: { k: 'ideal' } },
+  { id: 'g10', xp: 1, f: '10 Punkte', A: 'M', X: 'X', t: 'AX10', exp: 'Thomson-Minimum', geo: null, gen: 1 },
+  { id: 'g11', xp: 1, f: '11 Punkte', A: 'M', X: 'X', t: 'AX11', exp: 'Thomson-Minimum', geo: null, gen: 1 },
+  { id: 'ico', xp: 1, f: 'Ikosaeder', A: 'M', X: 'X', t: 'AX12', exp: 'Thomson-Minimum', geo: null, gen: 1 },
+  { id: 'cu', xp: 1, f: 'Cu (ccp)', A: 'Cu', X: 'Cu', t: 'AX12', poly: 'cubo', exp: 'Kuboktaeder', note: 'Koordination in der kubisch dichtesten Packung', geo: { k: 'ideal' } },
+  { id: 'mg', xp: 1, f: 'Mg (hcp)', A: 'Mg', X: 'Mg', t: 'AX12', poly: 'acubo', exp: 'Antikuboktaeder', note: 'Koordination in der hexagonal dichtesten Packung', geo: { k: 'ideal' } },
+];
+MOL.forEach(m => Object.assign(m, parseT(m.t)));
+const EPCOL = { 2: '#6b7280', 3: '#1f9d55', 4: '#2f6fde', 5: '#d6453d', 6: '#8e44c9', 7: '#c27a00', 8: '#0f8f9a', 9: '#8a5a2b', 10: '#5c6b2f', 11: '#b03a6e', 12: '#1d2433' };
+const EPNAME = { 2: 'linear', 3: 'trigonal-planar', 4: 'tetraedrisch', 5: 'trigonal-bipyramidal', 6: 'oktaedrisch', 7: 'pentagonal-bipyramidal', 8: 'Antiprisma, Würfel', 9: 'überkapptes Prisma', 10: 'überkapptes Antiprisma', 11: 'Thomson', 12: 'Ikosaeder, Kuboktaeder' };
+
+/* Zustand */
+const S = { ep: 5, m: 3, sel: 0, mol: 'clf3', view: 'mol', geo: 'ideal', poly: true, lp: true, show: {}, lab: true, expert: false, anim: null, animIdx: {}, nums: false, s: 1.3, k: 3, hl: null };
+let ROWS = [], BINS = [], BEST = 0, MBEST = 0;
+const TYPECACHE = {};
+const molOf = () => MOL.find(x => x.id === S.mol) || null;
+const MOLS = () => MOL.filter(m => S.expert || !m.xp); // Nicht-VSEPR-Fälle (Festkörper, d⁸, > 9 Paare) nur im Expert-Modus
+const EPMAX = () => S.expert ? 12 : 9;
+
+function rowsFor(ep, m) {
+  const key = ep + ':' + m;
+  if (TYPECACHE[key]) return TYPECACHE[key];
+  const cands = VS.candidates(ep, m), bins = VS.bins(cands);
+  const rows = cands.map(c => {
+    const lig = c.pos.map((p, i) => ({ p, t: c.types[i] })).filter(q => q.t === 'X');
+    const M = VS.matrix(c, bins);
+    return { c, mol: VS.analyse(lig), base: VS.analyse(c.pos.map(p => ({ p, t: 'V' }))), M, key: VS.lexKey(M) };
+  });
+  const sorted = rows.map((r, i) => i).sort((a, b) => VS.lexCmp(rows[a].key, rows[b].key));
+  let rk = 0; sorted.forEach((i, j) => { if (j === 0 || VS.lexCmp(rows[i].key, rows[sorted[j - 1]].key) !== 0) rk = j + 1; rows[i].rank = rk; });
+  return (TYPECACHE[key] = { rows, bins, best: ep - m ? sorted[0] : 0 });
+}
+function compute() {
+  const T = rowsFor(S.ep, S.m);
+  ROWS = T.rows; BINS = T.bins; BEST = T.best;
+  sums();
+}
+function sums() {
+  const W = VS.wts(S.s);
+  for (const T of Object.values(TYPECACHE)) T.rows.forEach(r => { r.ms = VS.modelSum(r.c.pos, r.c.types, W, S.k); r.relaxed = null; });
+  MBEST = ROWS.reduce((b, r, i) => (r.ms.total < ROWS[b].ms.total - 1e-9 ? i : b), 0);
+}
+const cur = () => ROWS[S.sel];
+const obsIndex = (mol, rows, best) => (mol && mol.poly ? rows.findIndex(r => r.c.poly.id === mol.poly) : best);
+const relaxedPos = r => r.relaxed || (r.relaxed = VS.relax(r.c.pos, r.c.types, VS.wts(S.s), S.k));
+
+/* Experiment-Geometrie aus Winkeln: Polwinkel der Liganden zur Hauptachse (zum freien Paar hin orientiert) */
+function expGeo(r, mol) {
+  if (!mol || !mol.geo) return null;
+  const g = mol.geo, c = r.c;
+  if (g.k === 'ideal') return { pos: c.pos, types: c.types, sym: r.mol };
+  if (g.k === 'oh') { const v = VS.POLY[6][0].v; const P = { pos: v, types: v.map(() => 'X') }; P.sym = VS.analyse(v.map(p => ({ p, t: 'X' }))); return P; }
+  let u = r.mol.principal; const lp = c.pos.filter((_, i) => c.types[i] === 'E').reduce((a, p) => VS.add(a, p), [0, 0, 0]);
+  if (VS.dot(u, lp) < 0) u = VS.sc(u, -1);
+  const deg = Math.PI / 180;
+  const map = phi0 => {
+    if (g.k === 'bent') return 180 - g.a / 2;
+    if (g.k === 'pyr') return 180 - Math.asin(Math.sqrt((1 - Math.cos(g.a * deg)) / 1.5)) / deg;
+    if (g.k === 'sf4') return Math.abs(phi0 - 90) < 5 ? 90 + (180 - g.ax) / 2 : 180 - g.eq / 2;
+    if (g.k === 'tshape' || g.k === 'sqpyr') return Math.abs(phi0 - 90) < 5 ? 180 - g.a : phi0;
+    return phi0;
+  };
+  const pos = c.pos.map((p, i) => {
+    if (c.types[i] !== 'X') return p;
+    const phi0 = Math.acos(Math.max(-1, Math.min(1, VS.dot(p, u)))) / deg;
+    const perp = VS.sub(p, VS.sc(u, VS.dot(p, u))), L = VS.len(perp);
+    if (L < 1e-6) return p;
+    const phi = map(phi0) * deg;
+    return VS.add(VS.sc(u, Math.cos(phi)), VS.sc(perp, Math.sin(phi) / L));
+  });
+  return { pos, types: c.types, sym: VS.analyse(pos.map((p, i) => ({ p, t: c.types[i] })).filter(q => q.t === 'X')) };
+}
+function expAvailable() { const mol = molOf(); return !!(mol && mol.geo && S.sel === obsIndex(mol, ROWS, BEST)); }
+function modelAvailable() { return S.ep !== S.m && S.view === 'mol'; }
+function display() { // aktuelle Positionen + Symmetrie
+  const r = cur();
+  if (S.view === 'base') return { pos: r.c.pos, types: r.c.types, sym: r.base };
+  if (S.geo === 'exp' && expAvailable()) return expGeo(r, molOf());
+  if (S.geo === 'model' && modelAvailable()) return { pos: relaxedPos(r), types: r.c.types, sym: r.mol };
+  return { pos: r.c.pos, types: r.c.types, sym: r.mol };
+}
+
+/* ---------- Galerie ---------- */
+function renderGallery() {
+  const eps = [...new Set(MOLS().map(m => m.ep))].sort((a, b) => a - b);
+  $('systems').innerHTML = eps.map(ep => {
+    const list = MOLS().filter(m => m.ep === ep).sort((a, b) => b.m - a.m);
+    return `<div class="sysbox" style="--sys:${EPCOL[ep]}"><h3>${ep} ${tr('Elektronenpaare', 'electron pairs')} <span>· ${tr(EPNAME[ep], EPNAME_EN[ep])}</span></h3><div class="cards">${list.map(m => `<button class="card" data-id="${m.id}" title="${m.t}"><span class="th" data-th="${m.id}"></span><div class="f">${mt(m, 'f')}</div><div class="t">${AXE(m.m, m.e)}</div></button>`).join('')}</div></div>`;
+  }).join('');
+  if (THREE_OK) MOL.forEach(m => { const el = document.querySelector(`[data-th="${m.id}"]`); if (el) el.outerHTML = thumb(m); });
+  markGallery();
+}
+function markGallery() {
+  let act = null;
+  document.querySelectorAll('.card').forEach(c => { const on = c.dataset.id === S.mol; c.classList.toggle('active', on); if (on) act = c; });
+  if (act) { const sr = sys.getBoundingClientRect(), r = act.getBoundingClientRect(); if (r.left < sr.left + 40 || r.right > sr.right - 40) sys.scrollBy({ left: r.left - sr.left - sr.width / 2 + r.width / 2 }); }
+  gnav();
+}
+$('systems').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) pickMol(b.dataset.id); });
+const sys = $('systems');
+function gnav() { $('gPrev').disabled = sys.scrollLeft < 4; $('gNext').disabled = sys.scrollLeft + sys.clientWidth > sys.scrollWidth - 4; }
+sys.addEventListener('scroll', gnav, { passive: true }); new ResizeObserver(gnav).observe(sys);
+$('gPrev').onclick = () => sys.scrollBy({ left: -sys.clientWidth * 0.8 });
+$('gNext').onclick = () => sys.scrollBy({ left: sys.clientWidth * 0.8 });
+sys.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const cs = [...sys.querySelectorAll('.card')], i = cs.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); const n = cs[i + (e.key === 'ArrowRight' ? 1 : -1)]; if (n) { n.focus(); pickMol(n.dataset.id); } } });
+function pickMol(id) {
+  const mol = MOL.find(x => x.id === id); if (!mol) return;
+  S.mol = id; S.ep = mol.ep; S.m = mol.m; compute(); S.sel = obsIndex(mol, ROWS, BEST);
+  if (S.geo === 'exp' && !expAvailable()) S.geo = 'ideal';
+  S.hl = null; S.show = {}; S.animIdx = {}; resetView(); renderAll();
+}
+function pickType(ep, m) {
+  const mol = MOLS().find(x => x.ep === ep && x.m === m && !x.poly);
+  if (mol) return pickMol(mol.id);
+  S.mol = null; S.ep = ep; S.m = m; compute(); S.sel = BEST; S.hl = null; S.show = {}; S.animIdx = {}; resetView(); renderAll();
+}
+
+/* SVG-Vorschaubild */
+function thumb(mol) {
+  const T = rowsFor(mol.ep, mol.m), i = obsIndex(mol, T.rows, T.best), r = T.rows[i];
+  const g = expGeo(r, mol) || { pos: r.c.pos, types: r.c.types };
+  const Mx = alignMatrix(r), R = viewMatrix(r, Mx).multiply(Mx);
+  const [ca, ra] = EL[mol.A] || EL.M, [cx, rx] = EL[mol.X] || EL.X;
+  const BL = bondLen(mol.A, mol.X), LL = lobeLen(mol.A, mol.X);
+  const items = [];
+  g.pos.forEach((p, k) => {
+    const v = new THREE.Vector3(...p).applyMatrix4(R).normalize();
+    if (g.types[k] === 'X') { const q = v.clone().multiplyScalar(BL); items.push({ z: q.z / 2, s: `<line x1="0" y1="0" x2="${q.x.toFixed(2)}" y2="${(-q.y).toFixed(2)}" stroke="#9aa0aa" stroke-width=".13"/>` }); items.push({ z: q.z, s: ball(q.x, -q.y, rx, cx) }); }
+    else if (g.types[k] === 'E') items.push({ z: v.z * LB_C * LL, s: lobeSVG(v, LL) });
+  });
+  items.push({ z: 0, s: ball(0, 0, ra * 1.12, ca) });
+  items.sort((a, b) => a.z - b.z);
+  const ext = Math.max(BL + rx + 0.12, g.types.includes('E') ? LL + 0.05 : 0, 1.6);
+  return `<svg viewBox="${-ext} ${-ext} ${2 * ext} ${2 * ext}" aria-hidden="true">${items.map(x => x.s).join('')}</svg>`;
+}
+const ball = (x, y, r, c) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".03"/>`;
+function lobeSVG(v, L) {
+  const dk = dark(), ec = dk ? '#ffffff' : '#24135e';
+  const d = LB_C * L * Math.hypot(v.x, v.y), rho = LB_R * L, ang = Math.atan2(-v.y, v.x) * 180 / Math.PI, f = x => x.toFixed(3);
+  let shape;
+  if (d > rho * 1.02) {
+    const be = Math.asin(rho / d), tl = Math.sqrt(d * d - rho * rho);
+    const x1 = tl * Math.cos(be), y1 = tl * Math.sin(be);
+    shape = `<path d="M0 0 L${f(x1)} ${f(-y1)} A${f(rho)} ${f(rho)} 0 1 1 ${f(x1)} ${f(y1)} Z"`;
+  } else shape = `<circle cx="${f(d)}" cy="0" r="${f(rho)}"`;
+  return `<g transform="rotate(${ang.toFixed(1)})">${shape} fill="${dk ? 'rgba(180,155,255,.45)' : 'rgba(124,77,255,.33)'}" stroke="${dk ? '#c9b8ff' : '#7c4dff'}" stroke-width=".045"/><circle cx="${f(d)}" cy="-.15" r=".11" fill="${ec}"/><circle cx="${f(d)}" cy=".15" r=".11" fill="${ec}"/></g>`;
+}
+const bondLen = (A, X) => 0.95 + 1.05 * ((EL[A] || EL.M)[1] + (EL[X] || EL.X)[1]);
+
+/* ---------- Werkzeugleiste ---------- */
+function setOn(id, on, dis) { const b = $(id); b.classList.toggle('on', !!on); b.disabled = !!dis; }
+// „Fließdiagramm“: Die Typ-Knöpfe stehen unter dem gewählten Elektronenpaar-Knopf und sind mit ihm durch Linien verbunden.
+let FLOW_EP = null;
+function flowLayout() {
+  const row = $('typeRow'), wrap = $('typeWrap'), svg = $('flowSvg'), ep = document.querySelector('#epRow .tb.on'); if (!ep) return;
+  const changed = FLOW_EP !== S.ep; FLOW_EP = S.ep;
+  if (changed) { row.style.transition = 'none'; [row, svg].forEach(x => { x.classList.remove('drop'); void x.offsetWidth; x.classList.add('drop'); }); }
+  const cx = ep.offsetLeft + ep.offsetWidth / 2, w = row.offsetWidth, ww = wrap.offsetWidth, lab = wrap.previousElementSibling, mn = Math.min(0, lab.offsetLeft + lab.offsetWidth + 10 - wrap.offsetLeft),
+    ml = Math.max(mn, Math.min(ww - w, cx - wrap.offsetLeft - w / 2)); // darf nach links in die freie Fläche neben „Type“ ragen
+  row.style.marginLeft = ml + 'px';
+  if (changed) { void row.offsetWidth; row.style.transition = ''; requestAnimationFrame(() => flowLayout()); setTimeout(() => flowLayout(), 350); }
+  const bs = [...row.querySelectorAll('.tb')]; if (!bs.length) { svg.innerHTML = ''; return; }
+  const x0 = cx, y0 = ep.offsetTop + ep.offsetHeight + 1, yT = row.offsetTop - 1, ym = (y0 + yT) / 2, base = wrap.offsetLeft + ml;
+  // x aus den Bildschirmkoordinaten (die Einblend-Animation verschiebt nur senkrecht), korrigiert um eine noch laufende Rand-Animation
+  const gl = $('flowgrid').getBoundingClientRect().left, dm = ml - parseFloat(getComputedStyle(row).marginLeft || 0);
+  const xs = bs.map(b => { const r = b.getBoundingClientRect(); return r.left - gl + dm + r.width / 2; });
+  const xa = Math.min(x0, ...xs), xb = Math.max(x0, ...xs), xo = xs[bs.findIndex(b => b.classList.contains('on'))];
+  let h = `<path d="M${x0} ${y0}V${ym}M${xa} ${ym}H${xb}${xs.map(x => `M${x} ${ym}V${yT}`).join('')}"/>`;
+  if (xo !== undefined) h += `<path class="on" d="M${x0} ${y0}V${ym}H${xo}V${yT}"/>`;
+  svg.innerHTML = h;
+}
+new ResizeObserver(() => flowLayout()).observe(document.getElementById('flowgrid'));
+document.getElementById('typeRow').addEventListener('transitionend', () => flowLayout());
+function renderToolbar() {
+  $('epRow').innerHTML = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(n => n <= EPMAX()).map(n => `<button class="tb ax${n === S.ep ? ' on' : ''}" data-ep="${n}">${n}</button>`).join('');
+  const ms = []; for (let m = S.ep; m >= (S.ep <= 7 ? 2 : S.ep); m--) ms.push(m);
+  $('typeRow').innerHTML = ms.map(m => { const has = MOLS().some(x => x.ep === S.ep && x.m === m); return `<button class="tb${m === S.m ? ' on' : ''}" data-m="${m}" title="${has ? tr('Beispiele in der Galerie', 'examples in the gallery') : tr('ohne bekannte Beispiele – nur Modell', 'no known examples – model only')}"${has ? '' : ' style="border-style:dashed"'}><span>${AXE(m, S.ep - m)}</span></button>`; }).join('');
+  flowLayout();
+  const e = S.ep - S.m, d = display();
+  setOn('vBase', S.view === 'base', e === 0); setOn('vMol', S.view === 'mol', e === 0);
+  setOn('gIdeal', S.geo === 'ideal' || S.view === 'base' || (S.geo === 'exp' && !expAvailable()) || (S.geo === 'model' && !modelAvailable()), S.view === 'base');
+  setOn('gExp', S.geo === 'exp' && expAvailable() && S.view === 'mol', !expAvailable() || S.view === 'base');
+  setOn('gModel', S.geo === 'model' && modelAvailable(), !modelAvailable());
+  $('gExp').title = expAvailable() ? tr('gemessene Winkel (Strukturbestimmung, meist Gasphase)', 'measured angles (structure determination, mostly gas phase)') : (molOf() && !molOf().geo ? tr('für dieses Teilchen keine Daten hinterlegt', 'no data stored for this species') : tr('nur für die beobachtete Anordnung eines Beispiels', 'only for the observed arrangement of an example'));
+  const nl = d.types.filter(t => t === 'X').length;
+  setOn('tPoly', S.poly, S.view === 'mol' ? nl < 3 : false);
+  setOn('tLp', S.lp && e > 0 && S.view === 'mol' && d.types.includes('E'), !(e > 0 && S.view === 'mol' && d.types.includes('E')));
+  const L = elemKinds(d.sym);
+  setOn('sAll', L.length && L.every(x => S.show[x.k]), !L.length || !!S.anim);
+  setOn('tLab', S.lab, !L.some(x => S.show[x.k]));
+  setOn('vTop', false, !d.sym.principal);
+  setOn('expBtn', S.expert, false);
+}
+$('epRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ep = +b.dataset.ep; pickType(ep, ep <= 7 ? ({ 2: 2, 3: 3, 4: 4, 5: 3, 6: 4, 7: 5 })[ep] : ep); });
+$('typeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickType(S.ep, +b.dataset.m); });
+$('vBase').onclick = () => { S.view = 'base'; S.hl = null; renderAll(); };
+$('vMol').onclick = () => { S.view = 'mol'; renderAll(); };
+$('gIdeal').onclick = () => { S.geo = 'ideal'; renderAll(); };
+$('gExp').onclick = () => { S.geo = 'exp'; renderAll(); };
+$('gModel').onclick = () => { S.geo = 'model'; renderAll(); };
+$('tPoly').onclick = () => { S.poly = !S.poly; renderAll(); };
+$('tLp').onclick = () => { S.lp = !S.lp; renderAll(); };
+$('sAll').onclick = () => { const L = elemKinds(display().sym), all = L.every(x => S.show[x.k]); L.forEach(x => { S.show[x.k] = !all; }); renderAll(); };
+$('tLab').onclick = () => { S.lab = !S.lab; renderAll(); };
+$('expBtn').onclick = () => { S.expert = !S.expert; try { localStorage.setItem('vsepr-expert', S.expert ? '1' : ''); } catch (e) {} if (!S.expert && S.geo === 'model') S.geo = 'ideal'; renderGallery(); if (!leaveExpertOnly()) renderAll(); };
+// Wer den Expert-Modus verlässt, während ein Expert-Beispiel bzw. > 9 Paare gewählt ist, landet bei CH4
+function leaveExpertOnly() { if (S.expert || (S.ep <= 9 && !(molOf() && molOf().xp))) return false; pickMol('ch4'); return true; }
+
+/* ---------- Infos ---------- */
+const nameShape = (r, sym) => { const P = r.c.poly, n = VS.shapeName(S.m, (sym || r.mol).pg, P.name); if (LANG === 'de') return n; if (n === P.name) return polyName(P); return SHAPE_EN[n] || n.replace('Punktgruppe', 'point group'); };
+// Zeile unter der Gestalt: bei „ideal“ die Idealwinkel, bei „gemessen“ die Messwerte. Gibt es keine Idealangabe oder
+// keine Messgeometrie (z. B. XeF6), stehen die Messwerte dort immer.
+function geoLine(mol, shape) {
+  const id = idealTxt(mol) || shape, meas = `${tr('gemessen', 'measured')}: ${mt(mol, 'exp')}`;
+  if (mol.gen || !mol.geo && !idealTxt(mol) && mol.poly) return meas;
+  if (!mol.geo) return `ideal: ${id}<br>${meas}`; // keine Messgeometrie hinterlegt (XeF6): beides zeigen
+  return S.geo === 'exp' && expAvailable() && S.view === 'mol' ? meas : `ideal: ${id}`;
+}
+/* Hilfe-Fragezeichen: Erklärung erscheint beim Überfahren (bzw. Antippen) */
+const HELP = {
+  rank: ['<b>Rangfolge nach Gillespie</b> – reine Abzählregel, ohne Energierechnung. Verglichen wird Schritt für Schritt, der nächste Schritt zählt nur bei Gleichstand:<br>1. LP–LP-Kontakte beim kleinsten Winkel (meist 90°) – weniger ist besser<br>2. LP–BP-Kontakte bei diesem Winkel<br>3. BP–BP-Kontakte bei diesem Winkel<br>4. dasselbe beim nächstgrößeren Winkel (z. B. 120°)<br>Rang 1 = VSEPR-Vorhersage.<br><br>Beispiel ClF<sub>3</sub>: Beide LP äquatorial (T-Form) haben 0 LP–LP und 4 LP–BP bei 90°, beide axial 0 und 6, gemischt schon 1 LP–LP bei 90° → T-Form gewinnt. Die Zahlen stehen in der Abstoßungsbilanz.',
+         '<b>Ranking after Gillespie</b> – a pure counting rule, no energy calculation. The comparison goes step by step; the next step only counts in case of a tie:<br>1. LP–LP contacts at the smallest angle (usually 90°) – fewer is better<br>2. LP–BP contacts at that angle<br>3. BP–BP contacts at that angle<br>4. the same at the next larger angle (e.g. 120°)<br>Rank 1 = VSEPR prediction.<br><br>Example ClF<sub>3</sub>: both LP equatorial (T shape) have 0 LP–LP and 4 LP–BP at 90°, both axial 0 and 6, mixed already 1 LP–LP at 90° → the T shape wins. The numbers are in the repulsion balance.'],
+  index: ['<b>Index</b> = Ordnung der Punktgruppe des Elektronenpaar-Polyeders ÷ Ordnung der Punktgruppe des Moleküls. Er gibt an, auf wie viele gleichwertige Arten sich die freien Paare auf das Polyeder legen lassen.<br><br>Beispiel SF<sub>4</sub>: <i>D</i><sub>3h</sub> (Ordnung 12) → <i>C</i><sub>2v</sub> (Ordnung 4), Index 3 – das freie Paar kann auf jede der drei äquatorialen Positionen der trigonalen Bipyramide.',
+          '<b>Index</b> = order of the point group of the electron-pair polyhedron ÷ order of the point group of the molecule. It tells you in how many equivalent ways the lone pairs can be placed on the polyhedron.<br><br>Example SF<sub>4</sub>: <i>D</i><sub>3h</sub> (order 12) → <i>C</i><sub>2v</sub> (order 4), index 3 – the lone pair can sit on any of the three equatorial positions of the trigonal bipyramid.']
+};
+const qhelp = k => `<span class="qhelp" tabindex="0" data-help="${k}" aria-label="${tr('Erklärung', 'Explanation')}">?</span>`;
+(() => {
+  let tip = null; const T = () => tip || (tip = document.getElementById('qtip') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'qtip' })));
+  const show = el => { const h = HELP[el.dataset.help]; if (!h) return; T(); tip.innerHTML = tr(h[0], h[1]); tip.style.display = 'block'; el.classList.add('on');
+    const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = Math.min(window.innerWidth - tw - 8, Math.max(8, r.left + r.width / 2 - tw / 2)), y = r.bottom + 8; if (y + th > window.innerHeight - 8) y = r.top - th - 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+  const hide = () => { T().style.display = 'none'; document.querySelectorAll('.qhelp.on').forEach(x => x.classList.remove('on')); };
+  document.addEventListener('mouseover', e => { const q = e.target.closest('.qhelp'); if (q) show(q); });
+  document.addEventListener('mouseout', e => { if (e.target.closest('.qhelp')) hide(); });
+  document.addEventListener('focusin', e => { const q = e.target.closest('.qhelp'); if (q) show(q); });
+  document.addEventListener('focusout', e => { if (e.target.closest('.qhelp')) hide(); });
+  document.addEventListener('click', e => { const q = e.target.closest('.qhelp'); if (q) { q.classList.contains('on') ? hide() : show(q); } else hide(); });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
+function renderInfo() {
+  const r = cur(), e = S.ep - S.m, mol = molOf(), d = display();
+  const obs = mol && S.sel === obsIndex(mol, ROWS, BEST);
+  const baseName = polyName(e === 0 ? r.c.poly : VS.POLY[S.ep][0]);
+  const title = mol ? mt(mol, 'f') : AXE(S.m, e);
+  $('bigsym').innerHTML = `<div class="s">${title}</div><div class="n">${AXE(S.m, e)} · ${nameShape(r, d.sym)} · <span class="pg">${VS.pgHTML(d.sym.pg)}</span>${S.view === 'base' ? tr(' · Ansicht: Grundtyp', ' · view: electron geometry') : ''}</div>${mol && obs ? `<div class="e">${geoLine(mol, `${nameShape(r, r.mol)} (${VS.pgHTML(r.mol.pg)})`)}</div>` : ''}${mol && !obs ? `<div class="w">${tr('hypothetische Anordnung', 'hypothetical arrangement')}</div>` : ''}${!mol ? `<div class="e">${tr('allgemeiner Typ, ohne Beispiel', 'general type, no example')}</div>` : ''}`;
+  const g1 = gOrder(r.base.pg), g2 = gOrder(d.sym.pg);
+  const desc = e ? `<span class="pg">${VS.pgHTML(r.base.pg)}</span> → <span class="pg">${VS.pgHTML(r.mol.pg)}</span> <span class="muted">(${tr('Ordnung', 'order')} ${g1} → ${isFinite(gOrder(r.mol.pg)) ? gOrder(r.mol.pg) : '∞'}${isFinite(gOrder(r.mol.pg)) && g1 !== gOrder(r.mol.pg) ? `, <span style="white-space:nowrap">Index ${g1 / gOrder(r.mol.pg)}&nbsp;${qhelp('index')}</span>` : ''}${!isFinite(gOrder(r.mol.pg)) ? tr('; linear: Symmetrie steigt', '; linear: symmetry increases') : ''})</span>` : `<span class="pg">${VS.pgHTML(r.mol.pg)}</span> <span class="muted">(${tr('Ordnung', 'order')} ${isFinite(g2) ? g2 : '∞'})</span>`;
+  $('pMol').innerHTML = `<h4>${mol ? (mol.gen ? tr('Polyeder', 'Polyhedron') : tr('Beispiel', 'Example')) : tr('Typ', 'Type')}</h4><h2>${title}${mol && mol.dev && obs ? `<span class="devb">${tr('Abweichung', 'deviation')}</span>` : ''}</h2>
+<dl class="kv">
+<dt>${tr('Elektronenpaare', 'Electron pairs')}</dt><dd>${S.ep} (${S.m} ${tr('bindende', 'bonding')}${e ? `, ${e} ${tr(e === 1 ? 'freies' : 'freie', e === 1 ? 'lone pair' : 'lone pairs')}` : tr('', ' pairs')})</dd>
+<dt>${tr('Grundtyp', 'Electron geometry')}</dt><dd>${baseName} · <span class="pg">${VS.pgHTML(r.base.pg)}</span></dd>
+<dt>${tr('Molekülgestalt', 'Molecular shape')}</dt><dd>${nameShape(r)} · <span class="pg">${VS.pgHTML(r.mol.pg)}</span></dd>
+${e ? `<dt>${tr('freie Paare', 'Lone pairs')}</dt><dd>${lpL(r.c.label)}</dd>` : ''}
+<dt>${e ? tr('Symmetrieabstieg', 'Symmetry descent') : tr('Punktgruppe', 'Point group')}</dt><dd>${desc}</dd>
+${mol && idealTxt(mol) ? `<dt>${tr('ideal', 'Ideal')}</dt><dd>${idealTxt(mol)}</dd>` : ''}${mol ? `<dt>${tr('gemessen', 'Measured')}</dt><dd>${mt(mol, 'exp')}</dd>` : ''}
+${mol && mol.note ? `<dt>${tr('Bemerkung', 'Note')}</dt><dd>${mt(mol, 'note')}</dd>` : ''}
+${S.geo === 'exp' && expAvailable() && d.sym.pg !== r.mol.pg ? `<dt>${tr('Exp. Symmetrie', 'Exp. symmetry')}</dt><dd><span class="pg">${VS.pgHTML(d.sym.pg)}</span></dd>` : ''}
+</dl>`;
+  renderElems(d.sym);
+}
+const AXC = { 2: '#2f6fde', 3: '#1f9d55', 4: '#d6453d', 5: '#0f8f9a', 6: '#8e44c9' };
+const AXCOL = n => (isFinite(n) ? AXC[n] || '#666' : dark() ? '#e6e8ec' : '#1d2433'); // C∞: Tintenfarbe, im Dunkelmodus hell
+const MIR = '#e8960c', INV = '#222';
+function elemKinds(sym) {
+  const L = [];
+  if (sym.linear) {
+    L.push({ k: 'C∞', cat: 'rot', n: 1, col: AXCOL(Infinity), lab: tr('<i>C</i><sub>∞</sub>-Achse', '<i>C</i><sub>∞</sub> axis') });
+    L.push({ k: 'σv', cat: 'mirror', n: '∞', col: MIR, lab: tr('<i>σ</i><sub>v</sub> (einige gezeichnet)', '<i>σ</i><sub>v</sub> (some drawn)') });
+    if (sym.inv) { L.push({ k: 'σh', cat: 'mirror', n: 1, col: MIR, lab: '<i>σ</i><sub>h</sub>' }); L.push({ k: 'C2', cat: 'rot', n: '∞', col: AXCOL(2), lab: tr('<i>C</i><sub>2</sub> (einige gezeichnet)', '<i>C</i><sub>2</sub> (some drawn)') }); L.push({ k: 'i', cat: 'inv', n: 1, col: INV, lab: tr('Inversionszentrum <i>i</i>', 'inversion centre <i>i</i>') }); }
+    return L;
+  }
+  const cnt = {};
+  const put = (k, cat, col, lab, n) => { cnt[k] = cnt[k] || { k, cat, n: 0, col, lab, ord: n }; cnt[k].n++; };
+  sym.axes.forEach(a => { if (a.n >= 2) put('C' + a.n, 'rot', AXCOL(a.n), tr(`<i>C</i><sub>${a.n}</sub>-Achse`, `<i>C</i><sub>${a.n}</sub> axis`), a.n); });
+  sym.axes.forEach(a => { if (a.s >= 3) put('S' + a.s, 'rotoinv', AXCOL(a.n), tr(`<i>S</i><sub>${a.s}</sub>-Achse`, `<i>S</i><sub>${a.s}</sub> axis`), a.s); });
+  sym.planes.forEach(p => { const k = planeKind(sym, p); put(k, 'mirror', MIR, { 'σh': '<i>σ</i><sub>h</sub>', 'σv': '<i>σ</i><sub>v</sub>', 'σd': '<i>σ</i><sub>d</sub>', 'σ': tr('Spiegelebene <i>σ</i>', 'mirror plane <i>σ</i>') }[k], 0); });
+  if (sym.inv) put('i', 'inv', INV, tr('Inversionszentrum <i>i</i>', 'inversion centre <i>i</i>'), 0);
+  return Object.values(cnt).sort((a, b) => ['rot', 'rotoinv', 'mirror', 'inv'].indexOf(a.cat) - ['rot', 'rotoinv', 'mirror', 'inv'].indexOf(b.cat) || b.ord - a.ord);
+}
+/* Spiegelebenen nach Konvention: σh ⟂ Hauptachse; σv enthält die Hauptachse; σd halbiert die Winkel zwischen
+   den C2′-Achsen (Dnd, Td, Oh) bzw. – bei Cnv/Dnh mit geradem n ≥ 4 – die Ebenen ohne Ligandatome */
+function planeKind(sym, p) {
+  const pg = sym.pg || '', cub = sym.axes.filter(a => a.n >= 3).length >= 2;
+  if (cub) {
+    if (pg === 'Td') return 'σd';
+    if (pg === 'Th') return 'σh';
+    if (pg === 'Oh') return sym.axes.some(a => a.n === 4 && Math.abs(Math.abs(VS.dot(a.d, p)) - 1) < 1e-3) ? 'σh' : 'σd';
+    return 'σ';
+  }
+  if (!sym.principal || pg === 'D2h' || pg === 'Cs') return 'σ';
+  const d = Math.abs(VS.dot(p, sym.principal));
+  if (d > 0.999) return 'σh';
+  if (d > 1e-3) return 'σ';
+  if (/^D\d+d$/.test(pg)) return 'σd';
+  const m = pg.match(/^[CD](\d+)[vh]$/);
+  if (m && +m[1] % 2 === 0 && +m[1] >= 4 && sym.pts) {
+    const inPl = q => sym.pts.filter(x => Math.abs(VS.dot(x, q)) < 1e-3 && VS.len(x) > 1e-6).length;
+    const vert = sym.planes.filter(q => Math.abs(VS.dot(q, sym.principal)) < 1e-3);
+    const mx = Math.max(...vert.map(inPl));
+    if (vert.some(q => inPl(q) < mx)) return inPl(p) === mx ? 'σv' : 'σd';
+  }
+  return 'σv';
+}
+const PLANE_LAB = { 'σh': [['σ', 'i'], ['h', 'sub']], 'σv': [['σ', 'i'], ['v', 'sub']], 'σd': [['σ', 'i'], ['d', 'sub']], 'σ': [['σ', 'i']] };
+function glyph(x) {
+  if (x.cat === 'mirror') return `<svg viewBox="0 0 26 18"><rect x="3" y="4" width="20" height="10" rx="2" fill="${MIR}" opacity="${dark() ? '.75' : '.35'}" stroke="${MIR}"/></svg>`;
+  if (x.cat === 'inv') return `<svg viewBox="0 0 26 18"><circle cx="13" cy="9" r="4.5" fill="#fff" stroke="${INV}" stroke-width="2"/></svg>`;
+  const n = x.cat === 'rot' ? (x.k === 'C∞' ? 0 : +x.k.slice(1)) : 0;
+  const shape = n >= 3 ? `<polygon points="${Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return (13 + 6 * Math.cos(a)).toFixed(1) + ',' + (9 + 6 * Math.sin(a)).toFixed(1); }).join(' ')}" fill="${x.col}"/>` : n === 2 ? `<ellipse cx="13" cy="9" rx="7" ry="3.4" fill="${x.col}"/>` : x.cat === 'rotoinv' ? `<circle cx="13" cy="9" r="6" fill="none" stroke="${x.col}" stroke-width="2.4"/>` : `<circle cx="13" cy="9" r="4" fill="${x.col}"/>`;
+  return `<svg viewBox="0 0 26 18"><line x1="1" y1="9" x2="25" y2="9" stroke="${x.col}" stroke-width="1.5"/>${shape}</svg>`;
+}
+function renderElems(sym) {
+  const L = elemKinds(sym);
+  $('symWhat').textContent = S.view === 'base' ? tr('· Grundtyp', '· electron geometry') : tr('· Molekül', '· molecule');
+  $('elist').innerHTML = L.length ? L.map(x => `<div class="erow"><input type="checkbox" id="ck-${x.k}" data-hk="${x.k}" ${S.show[x.k] ? 'checked' : ''}><label for="ck-${x.k}" style="display:contents">${glyph(x)}<span>${x.lab}</span></label><span class="c">${x.n === 1 ? '' : x.n + '×'}</span><button class="tb play${S.anim && S.anim.k === x.k ? ' on' : ''}" data-play="${x.k}" title="${tr('Operation vorführen', 'Perform operation')}" ${S.anim ? 'disabled' : ''}>▶</button></div>`).join('') : `<p class="muted" style="margin:0">${tr('nur die Identität', 'identity only')} (<i>C</i><sub>1</sub>)</p>`;
+}
+$('elist').addEventListener('change', e => { const k = e.target.dataset.hk; if (!k) return; S.show[k] = e.target.checked; renderToolbar(); if (k === 'i') build(); else buildSym(); });
+$('elist').addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b && !b.disabled) play(b.dataset.play); });
+
+function keySummary(r) {
+  for (let i = 0; i < BINS.length; i++) { if (BINS[i].ang > 150) break; return `${tr('Kontakte bei', 'contacts at')} ${fmtA(BINS[i].ang)}: LP–LP ${r.M.EE[i]} · LP–BP ${r.M.EX[i]}`; }
+  return '';
+}
+function renderIso() {
+  $('iso').closest('.panel').classList.toggle('xp', S.ep === S.m);
+  const e = S.ep - S.m, mol = molOf(), obs = mol ? obsIndex(mol, ROWS, BEST) : -1;
+  $('isoTitle').textContent = e ? `${tr('Mögliche Molekülgestalten', 'Possible molecular shapes')} (${ROWS.length})` : `${tr('Polyeder im Vergleich', 'Polyhedra compared')} (${ROWS.length})`;
+  $('isoLead').innerHTML = e ? (ROWS.length > 1 ? tr(`Die ${e === 1 ? 'eine freie Paar kann' : e + ' freien Paare können'} verschiedene Ecken des Elektronenpaar-Polyeders (${polyName(VS.POLY[S.ep][0])}) besetzen. Jede Möglichkeit ergibt eine eigene Gestalt:`, `The ${e === 1 ? 'lone pair' : e + ' lone pairs'} can occupy different vertices of the electron-pair polyhedron (${polyName(VS.POLY[S.ep][0])}). Each choice gives its own shape:`)
+      : tr(`Für ${e === 1 ? 'das freie Paar' : 'die freien Paare'} gibt es nur eine Möglichkeit:`, `There is only one way to place the ${e === 1 ? 'lone pair' : 'lone pairs'}:`)) : '';
+  $('isoLead').hidden = !e;
+  const order = ROWS.map((r, i) => i).sort((a, b) => (e ? ROWS[a].rank - ROWS[b].rank || ROWS[a].ms.total - ROWS[b].ms.total : ROWS[a].ms.total - ROWS[b].ms.total));
+  const max = Math.max(...ROWS.map(r => r.ms.total));
+  $('iso').innerHTML = order.map((i, j) => {
+    const r = ROWS[i], p = r.ms.part, w = x => (100 * x / max).toFixed(1);
+    const badge = e ? (r.rank === 1 ? '<span class="star">VSEPR</span>' : '') : (i === MBEST ? `<span class="star">${tr('min. Abstoßung', 'min. repulsion')}</span>` : '');
+    const seen = i === obs && mol && !mol.gen ? ` <span class="muted">· ${tr('beobachtet', 'observed')}</span>` : '';
+    return `<button class="icard${i === S.sel ? ' on' : ''}" data-i="${i}"><span class="rk">${e ? r.rank : j + 1}</span><span class="t">${nameShape(r)} <span class="pg">(${VS.pgHTML(r.mol.pg)})</span>${badge}${seen}</span>${e ? `<span class="s">${tr('Lage der freien Paare', 'lone-pair positions')}: ${lpL(r.c.label) || '–'}</span>${keySummary(r) ? `<span class="s">${keySummary(r)}</span>` : ''}` : `<span class="s">${polyName(r.c.poly)}</span>`}<span class="xp"><span class="bar" title="${tr('Modellsumme', 'model sum')}"><span style="width:${w(p.EE)}%;background:var(--ee)"></span><span style="width:${w(p.EX)}%;background:var(--ex)"></span><span style="width:${w(p.XX)}%;background:var(--xx)"></span></span><span class="s">${tr('Modellsumme', 'Model sum')} ${DE(r.ms.total.toFixed(3))}</span></span></button>`;
+  }).join('');
+  let note = '';
+  if (e && ROWS.length > 1) { note = tr('Rangfolge nach Gillespie: zuerst wenige LP–LP-Kontakte beim kleinsten Winkel, dann wenige LP–BP-Kontakte dort, dann der nächstgrößere Winkel.', 'Ranking after Gillespie: first few LP–LP contacts at the smallest angle, then few LP–BP contacts there, then the next larger angle.'); if (S.expert && ROWS[MBEST].rank !== 1) note += tr(' Mit den aktuellen Reglern hat eine andere Anordnung die kleinste Modellsumme.', ' With the current sliders another arrangement has the smallest model sum.'); }
+  else if (ROWS.length > 1) note = tr('Ohne freie Paare entscheidet nur die Summe der BP–BP-Abstoßungen. Die Unterschiede sind klein; welches Polyeder auftritt, entscheiden oft andere Faktoren.', 'Without lone pairs only the sum of BP–BP repulsions decides. The differences are small; which polyhedron occurs is often decided by other factors.');
+  $('isoNote').innerHTML = note + (e && ROWS.length > 1 ? '&nbsp;' + qhelp('rank') : ''); $('isoNote').hidden = !note;
+}
+$('iso').addEventListener('click', e => { const b = e.target.closest('.icard'); if (!b) return; S.sel = +b.dataset.i; S.hl = null; if (S.geo === 'exp' && !expAvailable()) S.geo = 'ideal'; resetView(); renderAll(); });
+
+/* ---------- Bilanz ---------- */
+const TYPES = [['EE', 'LP–LP', 'var(--ee)'], ['EX', 'LP–BP', 'var(--ex)'], ['XX', 'BP–BP', 'var(--xx)']];
+const fK = (a, k) => Math.pow(2 * Math.sin(a * Math.PI / 360), -k);
+function renderMatrix() {
+  const r = cur(), W = VS.wts(S.s), e = S.ep - S.m;
+  const here = i => TYPES.some(([t]) => r.M[t][i]);
+  const used = BINS.map((b, i) => i).filter(i => (S.expert ? TYPES.some(([t]) => ROWS.some(x => x.M[t][i])) : here(i)));
+  const cell = (t, i) => r.M[t][i] * W[t] * fK(BINS[i].ang, S.k);
+  const mx = Math.max(1e-9, ...TYPES.flatMap(([t]) => used.map(i => cell(t, i))));
+  const on = (t, i) => S.hl && S.hl.b === i && (S.hl.t === t || S.hl.t === null);
+  const rows = TYPES.filter(([t]) => e || t === 'XX');
+  let h = `<thead><tr><th>${tr('Paartyp', 'Pair type')}</th>${used.map(i => `<th><button data-b="${i}" class="${S.hl && S.hl.b === i && S.hl.t === null ? 'on' : ''}"${here(i) ? '' : ' disabled'}>${fmtA(BINS[i].ang)}</button></th>`).join('')}<th class="xp" style="padding:0 8px">${tr('Σ gewichtet', 'Σ weighted')}</th></tr></thead><tbody>`;
+  for (const [t, lab, col] of rows) {
+    const sum = used.reduce((s, i) => s + cell(t, i), 0);
+    h += `<tr><td><span class="sw" style="background:${col}"></span>${lab}</td>${used.map(i => `<td><button data-b="${i}" data-t="${t}" class="${on(t, i) ? 'on' : ''}" style="background:color-mix(in srgb, ${col} ${Math.round(cell(t, i) / mx * 55)}%, transparent)"${r.M[t][i] ? '' : ' disabled'}>${r.M[t][i]}</button></td>`).join('')}<td class="xp" style="padding:0 8px">${DE(sum.toFixed(2))}</td></tr>`;
+  }
+  $('mx').innerHTML = h + '</tbody>';
+  $('mxNote').innerHTML = tr(`Kontakte für „${nameShape(r)}“${e ? ` (freie Paare: ${lpL(r.c.label)})` : ''}; gezählt an der idealen Geometrie. Farbtiefe = Stärke der Abstoßung.`, `Contacts for “${nameShape(r)}”${e ? ` (lone pairs: ${lpL(r.c.label)})` : ''}; counted on the ideal geometry. Colour depth = strength of repulsion.`);
+}
+$('mx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.b, t = b.dataset.t || null; S.hl = S.hl && S.hl.b === i && S.hl.t === t ? null : { b: i, t }; if (S.view === 'base' && false) S.view = 'mol'; renderMatrix(); build(); });
+function renderModel() {
+  $('sIn').value = S.s; $('kIn').value = S.k;
+  $('sOut').textContent = DE(S.s.toFixed(2)); $('kOut').textContent = S.k;
+  const angs = [72, 90, 109.5, 120, 180], f0 = fK(90, S.k);
+  $('fk').innerHTML = angs.map(a => `<div style="height:${Math.max(2, fK(a, S.k) / fK(72, S.k) * 100)}%"><em>${DE((fK(a, S.k) / f0).toFixed(2))}</em><span>${fmtA(a)}</span></div>`).join('');
+  const W = VS.wts(S.s), r = cur();
+  let model = '';
+  if (S.ep !== S.m) {
+    const p = relaxedPos(r).filter((_, i) => r.c.types[i] === 'X'), set = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) { const a = Math.acos(Math.max(-1, Math.min(1, VS.dot(p[i], p[j])))) / VS.D; if (!set.some(x => Math.abs(x - a) < 0.3)) set.push(a); }
+    model = tr(' Relaxiert ergibt sich für die gewählte Anordnung X–A–X = ', ' Relaxation gives for the selected arrangement X–A–X = ') + set.sort((a, b) => a - b).map(fmtA).join(', ') + '.';
+  }
+  $('wNote').innerHTML = `${tr('Relative Abstoßung eines Paars, bezogen auf 90°. Gewichte:', 'Relative repulsion of a pair, relative to 90°. Weights:')} LP–LP ${DE(W.EE.toFixed(2))} · LP–BP ${DE(W.EX.toFixed(2))} · BP–BP 1.${model}`;
+}
+let sT;
+for (const id of ['sIn', 'kIn']) $(id).addEventListener('input', e => { S[id[0]] = +e.target.value; sums(); renderModel(); renderIso(); renderMatrix(); clearTimeout(sT); sT = setTimeout(() => { if (S.geo === 'model') build(); }, 60); });
+
+/* ---------- 3D ---------- */
+let THREE_OK = typeof THREE !== 'undefined';
+let renderer, scene, camera, world, G, SG, dist = 11, need = true;
+const vEl = $('wrap');
+function dark() { const u = document.documentElement.dataset.userTheme, t = document.documentElement.dataset.theme; return u ? u === 'dark' : t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+if (THREE_OK) {
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    vEl.insertBefore(renderer.domElement, vEl.firstChild);
+    $('vmsg').remove();
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0x8a8f9c, 0.42));
+    const sun = new THREE.DirectionalLight(0xfff6e8, 0.85); sun.position.set(-6, 8, 6); scene.add(sun); // Sonne oben links
+    const fill = new THREE.DirectionalLight(0xe8f0ff, 0.28); fill.position.set(6, -2, 5); scene.add(fill); // Aufhelllicht rechts unten vorn
+    world = new THREE.Group(); scene.add(world); G = new THREE.Group(); G.matrixAutoUpdate = false; world.add(G); SG = new THREE.Group(); world.add(SG);
+    new ResizeObserver(() => { const w = vEl.clientWidth, h = vEl.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); need = true; }).observe(vEl);
+  } catch (err) { THREE_OK = false; $('vmsg').textContent = tr('WebGL ist in diesem Browser nicht verfügbar.', 'WebGL is not available in this browser.'); }
+} else $('vmsg').textContent = tr('Die 3D-Bibliothek konnte nicht geladen werden.', 'The 3D library could not be loaded.');
+
+const V3 = a => new THREE.Vector3(a[0], a[1], a[2]);
+function alignMatrix(r) {
+  const mol = r.mol; let u = mol.principal; const M = new THREE.Matrix4();
+  if (!u && mol.planes && mol.planes.length) return M.makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(mol.planes[0]), new THREE.Vector3(0, 0, 1)));
+  if (!u) return M;
+  const lp = r.c.pos.filter((_, i) => r.c.types[i] === 'E').reduce((a, p) => VS.add(a, p), [0, 0, 0]);
+  if (VS.dot(u, lp) < -1e-6) u = VS.sc(u, -1);
+  const q1 = new THREE.Quaternion().setFromUnitVectors(V3(u).normalize(), new THREE.Vector3(0, 1, 0));
+  let ref = null, best = 1e-3;
+  for (let i = 0; i < r.c.pos.length; i++) { if (r.c.types[i] !== 'X') continue; const v = V3(r.c.pos[i]).applyQuaternion(q1); const h = Math.hypot(v.x, v.z); if (h > best + 1e-3) { best = h; ref = v; } }
+  const q2 = new THREE.Quaternion(); if (ref) q2.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ref.z, ref.x));
+  return M.makeRotationFromQuaternion(q2.multiply(q1));
+}
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.05, ...o });
+function cyl(a, b, r, m) { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 16), m); g.position.copy(a).addScaledVector(d, 0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return g; }
+function label(parts, color, size = 0.27) { // parts: [[text, 'i'|'sub'|'']]
+  if (typeof parts === 'string') parts = [[parts, '']];
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x = c.getContext('2d'), F = st => (st === 'i' ? 'italic 500 72px' : st === 'sub' ? '500 46px' : '500 72px') + ' "IBM Plex Serif", serif';
+  let w = 0; for (const [t, st] of parts) { x.font = F(st); w += x.measureText(t).width + (st === 'i' ? 4 : 0); }
+  let px = 128 - w / 2; x.textBaseline = 'middle'; x.lineWidth = 12; x.lineJoin = 'round'; x.strokeStyle = dark() ? '#14171d' : '#fffdf8'; x.fillStyle = color;
+  for (const [t, st] of parts) { x.font = F(st); const y = st === 'sub' ? 84 : 62; x.strokeText(t, px, y); x.fillText(t, px, y); px += x.measureText(t).width + (st === 'i' ? 4 : 0); }
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.scale.set(size * 2, size, 1); sp.renderOrder = 10; return sp;
+}
+const symParts = (L, n) => [[L, 'i'], [isFinite(n) ? String(n) : '∞', 'sub']];
+function hull(P) {
+  const n = P.length; if (n < 3) return []; const faces = [], key = new Set();
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+    const nr = new THREE.Vector3().subVectors(P[j], P[i]).cross(new THREE.Vector3().subVectors(P[k], P[i])); if (nr.length() < 1e-6) continue; nr.normalize();
+    let pos = 0, neg = 0; const on = [];
+    for (let l = 0; l < n; l++) { const s = nr.dot(new THREE.Vector3().subVectors(P[l], P[i])); if (s > 1e-4) pos++; else if (s < -1e-4) neg++; else on.push(l); }
+    if (pos && neg) continue; const kk = on.slice().sort((a, b) => a - b).join(','); if (key.has(kk)) continue; key.add(kk);
+    if (!pos && !neg) { faces.push(order(P, on, nr)); return faces; }
+    faces.push(order(P, on, nr));
+  }
+  return faces;
+}
+function order(P, idx, nr) { const c = new THREE.Vector3(); idx.forEach(i => c.add(P[i])); c.multiplyScalar(1 / idx.length); const a = new THREE.Vector3().subVectors(P[idx[0]], c).normalize(), b = new THREE.Vector3().crossVectors(nr, a); const ang = i => { const p = new THREE.Vector3().subVectors(P[i], c); return Math.atan2(p.dot(b), p.dot(a)); }; return idx.slice().sort((i, j) => ang(i) - ang(j)); }
+function drawHull(P, col, fo, lo) {
+  const F = hull(P); if (!F.length) return; const verts = [], lines = [];
+  for (const f of F) { for (let t = 1; t < f.length - 1; t++) verts.push(P[f[0]], P[f[t]], P[f[t + 1]]); for (let t = 0; t < f.length; t++) lines.push(P[f[t]], P[f[(t + 1) % f.length]]); }
+  const g = new THREE.BufferGeometry().setFromPoints(verts);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: fo, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 2; G.add(m);
+  G.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: lo })));
+}
+/* freies Elektronenpaar: glatte Tropfenform (Kegel tangential an Kugel), länger als die Bindungen, mit zwei Elektronen */
+const LB_R = 0.31, LB_C = 0.69; // Kugelradius und Kugelmitte, bezogen auf die Keulenlänge 1
+let lobeGeo = null;
+function lobeGeometry() {
+  if (lobeGeo) return lobeGeo;
+  const a = Math.asin(LB_R / LB_C), pts = [new THREE.Vector2(0, 0)];
+  const tl = Math.sqrt(LB_C * LB_C - LB_R * LB_R);
+  for (let i = 1; i <= 12; i++) { const t = i / 12 * tl; pts.push(new THREE.Vector2(t * Math.sin(a), t * Math.cos(a))); }
+  const th0 = Math.PI / 2 + a; // Tangentialpunkt, Winkel von +y aus
+  for (let i = 1; i <= 48; i++) { const th = th0 * (1 - i / 48); pts.push(new THREE.Vector2(LB_R * Math.sin(th) + (i === 48 ? 0 : 0), LB_C + LB_R * Math.cos(th))); }
+  pts[pts.length - 1].x = 0;
+  return (lobeGeo = new THREE.LatheGeometry(pts, 64));
+}
+const lobeLen = (A, X) => 0.9 * (bondLen(A, X) + (EL[X] || EL.X)[1] + 0.2);
+function addLobe(dir, dk, L) {
+  const grp = new THREE.Group(), y = dir.clone().normalize();
+  const shell = new THREE.Mesh(lobeGeometry(), new THREE.MeshPhysicalMaterial({ color: dk ? '#b49bff' : '#7c4dff', emissive: dk ? '#3a2a80' : '#000000', transparent: true, opacity: dk ? 0.5 : 0.38, roughness: 0.3, depthWrite: false, side: THREE.FrontSide }));
+  shell.scale.setScalar(L); shell.renderOrder = 5; grp.add(shell);
+  const eM = mat(dk ? '#e2d8ff' : '#2a1a6e');
+  for (const s of [-1, 1]) { const el = new THREE.Mesh(new THREE.SphereGeometry(0.075, 18, 12), eM); el.position.set(s * 0.14, LB_C * L, 0); grp.add(el); }
+  orientLobe(grp, y);
+  G.add(grp); return grp;
+}
+function orientLobe(grp, y) {
+  let x = new THREE.Vector3().crossVectors(y, new THREE.Vector3(0, 1, 0)); if (x.length() < 1e-3) x.set(1, 0, 0); x.normalize();
+  const z = new THREE.Vector3().crossVectors(x, y);
+  grp.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+}
+function marker(n, col) {
+  if (n === 2) { const g = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 12), mat(col)); g.scale.set(1.5, 0.35, 0.7); return g; }
+  if (!isFinite(n)) return new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), mat(col));
+  return new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, n), mat(col));
+}
+let RIM_ALPHA = null;
+function rimAlpha() {
+  if (RIM_ALPHA) return RIM_ALPHA;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgb(46,46,46)'); gr.addColorStop(0.55, 'rgb(70,70,70)'); gr.addColorStop(0.85, 'rgb(150,150,150)'); gr.addColorStop(1, 'rgb(225,225,225)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); RIM_ALPHA = new THREE.CanvasTexture(c); return RIM_ALPHA;
+}
+function plane(n, R, op, lab, up) {
+  // Dunkelmodus: Ein gleichmäßig durchscheinendes Orange wirkt auf dunklem Grund braun. Deshalb dort ein „Glas“-Look:
+  // innen nur ein Hauch, zum Rand hin kräftiges, helles Orange (radialer Alpha-Verlauf) – so bleibt die Farbe als Orange erkennbar.
+  const dk = dark(), m = new THREE.Mesh(new THREE.CircleGeometry(R, 72), new THREE.MeshBasicMaterial(dk
+    ? { color: '#ffa526', transparent: true, alphaMap: rimAlpha(), opacity: Math.min(1, op * 3.4), side: THREE.DoubleSide, depthWrite: false }
+    : { color: MIR, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false }));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().normalize()); m.renderOrder = 3; SG.add(m);
+  const pts = []; for (let t = 0; t <= 72; t++) pts.push(new THREE.Vector3(R * Math.cos(t * Math.PI / 36), R * Math.sin(t * Math.PI / 36), 0));
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: MIR, transparent: true, opacity: dark() ? 0.95 : 0.6 })); l.quaternion.copy(m.quaternion); SG.add(l);
+  if (lab) {
+    const nn = n.clone().normalize(); let u = up ? new THREE.Vector3().crossVectors(nn, up) : null;
+    if (!u || u.length() < 1e-3) { u = new THREE.Vector3().crossVectors(nn, new THREE.Vector3(0, 0, 1)); if (u.length() < 1e-3) u.set(1, 0, 0); }
+    u.normalize(); const vert = up && Math.abs(nn.dot(up)) < 1e-3;
+    const pos = vert ? u.multiplyScalar(R * 0.74).addScaledVector(up, R * 0.74) : u.multiplyScalar(R * 1.06);
+    const lb = label(lab, dark() ? '#ffb347' : '#9a5200', 0.34); lb.position.copy(pos); SG.add(lb);
+  }
+}
+/* Instanzen der Symmetrieelemente einer Sorte (Molekülkoordinaten), Reihenfolge wie beim Zeichnen */
+function linearExtras(sym) {
+  const d = V3(sym.axis).normalize(), o = new THREE.Vector3(1, 0, 0); if (Math.abs(o.dot(d)) > 0.9) o.set(0, 0, 1);
+  const p = o.sub(d.clone().multiplyScalar(o.dot(d))).normalize();
+  return { c2: [0, 1, 2].map(t => p.clone().applyAxisAngle(d, t * Math.PI / 3)), sv: [0, 1, 2].map(t => p.clone().applyAxisAngle(d, t * Math.PI / 3 + Math.PI / 6)) };
+}
+function instances(sym, k) {
+  const A = v => (v.toArray ? v.toArray() : v);
+  if (sym.linear) {
+    const ex = linearExtras(sym);
+    if (k === 'C∞') return [{ op: 'rot', d: sym.axis, ang: Math.PI / 2, n: Infinity }];
+    if (k === 'C2') return ex.c2.map(v => ({ op: 'rot', d: A(v), ang: Math.PI, n: 2 }));
+    if (k === 'σv') return ex.sv.map(v => ({ op: 'mir', d: A(v) }));
+    if (k === 'σh') return [{ op: 'mir', d: sym.axis }];
+    if (k === 'i') return [{ op: 'inv' }];
+    return [];
+  }
+  if (k === 'i') return sym.inv ? [{ op: 'inv' }] : [];
+  if (k[0] === 'C') { const n = +k.slice(1); return sym.axes.filter(a => a.n === n).map(a => ({ op: 'rot', d: a.d, ang: 2 * Math.PI / n, n })); }
+  if (k[0] === 'S') { const n = +k.slice(1); return sym.axes.filter(a => a.s === n).map(a => ({ op: 'S', d: a.d, ang: 2 * Math.PI / n, n })); }
+  return sym.planes.filter(p => planeKind(sym, p) === k).map(p => ({ op: 'mir', d: p }));
+}
+const isAnim = (k, i) => S.anim && S.anim.k === k && S.anim.idx === i;
+function drawSym(sym, Mx, ext) {
+  const L = ext + 0.7, R = ext * 0.98, T = v => (v.isVector3 ? v.clone() : V3(v)).applyMatrix4(Mx).normalize();
+  const vis = (k, i) => S.anim ? isAnim(k, i) : !!S.show[k]; // während einer Vorführung nur das ausführende Element zeigen
+  const cIdx = {}, sIdx = {};
+  const axes = sym.linear ? [{ d: sym.axis, n: Infinity, s: 0 }] : sym.axes;
+  for (const a of axes) {
+    if (!(a.n >= 2)) continue;
+    const kc = isFinite(a.n) ? 'C' + a.n : 'C∞', ic = cIdx[kc] = (cIdx[kc] ?? -1) + 1;
+    const ks = 'S' + a.s, is = a.s >= 3 ? (sIdx[ks] = (sIdx[ks] ?? -1) + 1) : -1;
+    const cOn = vis(kc, ic), sOn = a.s >= 3 && vis(ks, is), hot = isAnim(kc, ic) || (a.s >= 3 && isAnim(ks, is));
+    if (!cOn && !sOn) continue;
+    const d = T(a.d), col = AXCOL(a.n);
+    SG.add(cyl(d.clone().multiplyScalar(-L), d.clone().multiplyScalar(L), hot ? 0.03 : 0.013, new THREE.MeshBasicMaterial({ color: col })));
+    for (const sg of [1, -1]) {
+      if (cOn) { const mk = marker(a.n, col); mk.position.copy(d).multiplyScalar(sg * L); mk.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); SG.add(mk); }
+      if (sOn) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.017, 8, 40), new THREE.MeshBasicMaterial({ color: col })); ring.position.copy(d).multiplyScalar(sg * L); ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); SG.add(ring); }
+    }
+    if (S.lab || hot) { const parts = [...(cOn ? symParts('C', a.n) : []), ...(cOn && sOn ? [['/', '']] : []), ...(sOn ? symParts('S', a.s) : [])]; const lb = label(parts, col); lb.position.copy(d).multiplyScalar((d.y < -1e-3 ? -1 : 1) * (L + 0.34)); SG.add(lb); }
+  }
+  if (sym.linear) {
+    const ex = linearExtras(sym);
+    if (sym.inv) ex.c2.forEach((v, i) => {
+      if (!vis('C2', i)) return; const q = T(v), col = AXCOL(2), Lc = R + 0.25;
+      SG.add(cyl(q.clone().multiplyScalar(-Lc), q.clone().multiplyScalar(Lc), isAnim('C2', i) ? 0.03 : 0.013, new THREE.MeshBasicMaterial({ color: col })));
+      for (const sg of [1, -1]) { const mk = marker(2, col); mk.position.copy(q).multiplyScalar(sg * Lc); mk.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q); SG.add(mk); }
+      if (S.lab || isAnim('C2', i)) { const lb = label(symParts('C', 2), col); lb.position.copy(q).multiplyScalar((q.y < -1e-3 ? -1 : 1) * (Lc + 0.32)); SG.add(lb); }
+    });
+    const up = T(sym.axis); if (up.y < 0) up.negate();
+    ex.sv.forEach((v, i) => { if (vis('σv', i)) plane(T(v), R, isAnim('σv', i) ? 0.3 : 0.08, (S.lab || isAnim('σv', i)) && PLANE_LAB['σv'], up); });
+    if (sym.inv && vis('σh', 0)) plane(up, R, isAnim('σh', 0) ? 0.3 : 0.15, (S.lab || isAnim('σh', 0)) && PLANE_LAB['σh'], null);
+  } else {
+    const pIdx = {};
+    let up = sym.principal ? T(sym.principal) : null; if (up && up.y < 0) up.negate();
+    for (const p of sym.planes) { const k = planeKind(sym, p), i = pIdx[k] = (pIdx[k] ?? -1) + 1; if (vis(k, i)) plane(T(p), R, isAnim(k, i) ? 0.32 : 0.13, (S.lab || isAnim(k, i)) && PLANE_LAB[k], up); }
+  }
+  if (sym.inv && vis('i', 0)) {
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), new THREE.MeshBasicMaterial({ color: dark() ? '#ffffff' : INV, depthTest: false })); sp.renderOrder = 9; SG.add(sp);
+    if (S.lab || isAnim('i', 0)) { const lb = label([['i', 'i']], dark() ? '#ffffff' : INV, 0.24); lb.position.set(0.22, 0.22, 0); SG.add(lb); }
+  }
+}
+let BUILT = null, ANIMTOKEN = 0, PARTS = [], PROBE = [], CENTER = null;
+const clearGroup = g => { while (g.children.length) { const o = g.children.pop(); o.traverse(x => { if (x.geometry && x.geometry !== lobeGeo) x.geometry.dispose(); if (x.material) { x.material.map && x.material.map.dispose(); x.material.dispose(); } }); } };
+function buildSym() { if (!THREE_OK || !BUILT) return; clearGroup(SG); drawSym(BUILT.sym, BUILT.Mx, BUILT.ext); need = true; }
+function build(nums) {
+  if (!THREE_OK) return;
+  ANIMTOKEN++; if (!nums) { S.anim = null; $('opmsg').classList.remove('show'); }
+  clearGroup(G); G.matrix.identity(); G.matrixWorldNeedsUpdate = true; PARTS = []; PROBE = [];
+  const r = cur(), Mx = alignMatrix(r), d = display(), mol = molOf(), dk = dark();
+  const A = mol ? mol.A : 'M', X = mol ? mol.X : 'X';
+  const BL = bondLen(A, X), LL = lobeLen(A, X);
+  const pos = d.pos.map(p => V3(p).applyMatrix4(Mx).normalize()), types = d.types;
+  const polyCol = dk ? '#b9c2d6' : '#1d2433';
+  if (S.view === 'base') {
+    const RB = 1.55, P = pos.map(p => p.clone().multiplyScalar(RB));
+    CENTER = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 20), mat(dk ? '#9aa1ad' : '#4d535c')); G.add(CENTER);
+    P.forEach((p, i) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), mat(types[i] === 'E' ? '#9f7aff' : '#a7adb8')); s.position.copy(p); G.add(s); const b = cyl(new THREE.Vector3(), p, 0.022, mat(dk ? '#777' : '#aaa')); G.add(b); PARTS.push({ d: pos[i].clone(), r: RB, sphere: s, bond: b, L0: RB }); });
+    if (S.poly) drawHull(P, polyCol, dk ? 0.12 : 0.07, 0.6);
+    BUILT = { sym: d.sym, Mx, ext: RB };
+    drawContacts(r, pos, RB, 0.2);
+  } else {
+    const [ca, ra] = EL[A] || EL.M, [cx, rx0] = EL[X] || EL.X, rx = S.ep >= 8 ? rx0 * 0.8 : rx0;
+    CENTER = new THREE.Mesh(new THREE.SphereGeometry(ra * 1.12, 36, 24), mat(ca, { transparent: true, opacity: S.show.i && d.sym.inv ? 0.6 : 1 })); G.add(CENTER);
+    const bondM = mat(dk ? '#c9ccd3' : '#a3a8b1'), ligM = mat(cx);
+    const P = [];
+    pos.forEach((p, i) => {
+      if (types[i] === 'X') { const q = p.clone().multiplyScalar(BL); P.push(q); const b = cyl(new THREE.Vector3(), q, 0.07, bondM); G.add(b); const s = new THREE.Mesh(new THREE.SphereGeometry(rx, 28, 18), ligM); s.position.copy(q); G.add(s); PARTS.push({ d: p.clone(), r: BL, sphere: s, bond: b, L0: BL }); }
+      else { P.push(p.clone().multiplyScalar(LB_C * LL)); if (S.lp) PARTS.push({ d: p.clone(), lobe: addLobe(p, dk, LL) }); }
+    });
+    const L = P.filter((_, i) => types[i] === 'X');
+    if (S.poly && L.length >= 3) drawHull(L, polyCol, dk ? 0.1 : 0.06, 0.5);
+    BUILT = { sym: d.sym, Mx, ext: Math.max(BL, types.includes('E') && S.lp ? LL * 0.85 : BL) };
+    drawContacts(r, pos, Math.max(ra * 1.12 + 0.35, 0.66 * BL), 0);
+  }
+  buildSym();
+  need = true;
+}
+/* Kontakte als gebogene Doppelpfeile: Kreisbogen um das Zentralatom von einem Elektronenpaar zum anderen
+   (90°-Bogen bei ax–äq, 180°-Bogen bei ax–ax …) – liest sich wie eine Winkelangabe und nicht als Polyederkante.
+   Die Pfeile werden normal tiefengeprüft gezeichnet, verschwinden also hinter Atomen, die davor liegen. */
+function drawContacts(r, pos, R, pad) {
+  if (!S.hl) return;
+  for (const c of VS.contacts(r.c.pos, r.c.types)) {
+    if (VS.binOf(BINS, c.ang) !== S.hl.b || (S.hl.t && S.hl.t !== c.type)) continue;
+    const col = { EE: '#e0007a', EX: '#ff7a00', XX: '#1e88e5' }[c.type];
+    dArc(pos[c.i], pos[c.j], pos, R, pad, new THREE.MeshBasicMaterial({ color: col }));
+  }
+}
+function dArc(u, v, all, R, pad, m) {
+  u = u.clone().normalize(); v = v.clone().normalize();
+  let w = v.clone().addScaledVector(u, -u.dot(v)), th = Math.acos(Math.max(-1, Math.min(1, u.dot(v))));
+  if (w.length() < 1e-4) {
+    // 180°: Bogenebene so wählen, dass der Bogen möglichst weit von allen anderen Paaren entfernt verläuft
+    let a = new THREE.Vector3(1, 0, 0); if (Math.abs(a.dot(u)) > 0.9) a.set(0, 1, 0);
+    const e1 = a.addScaledVector(u, -a.dot(u)).normalize(), e2 = u.clone().cross(e1); let best = -2;
+    for (let k = 0; k < 72; k++) { const t = k * Math.PI / 36, c = e1.clone().multiplyScalar(Math.cos(t)).addScaledVector(e2, Math.sin(t));
+      const sc = -Math.max(...all.map(p => p.clone().normalize().dot(c))); if (sc > best + 1e-6) { best = sc; w = c; } }
+  }
+  w.normalize();
+  const HL = 0.19, HR = 0.07, g = (pad + 0.13) / R + 0.06, hA = HL / R, P = t => u.clone().multiplyScalar(R * Math.cos(t)).addScaledVector(w, R * Math.sin(t)), T = t => w.clone().multiplyScalar(Math.cos(t)).addScaledVector(u, -Math.sin(t));
+  const t0 = g, t1 = th - g; if (t1 - t0 < 2.4 * hA) return;
+  const pts = []; for (let i = 0, n = Math.max(8, Math.ceil((t1 - t0 - 2 * hA) * 40)); i <= n; i++) pts.push(P(t0 + hA * 0.9 + (t1 - t0 - 1.8 * hA) * i / n));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.021, 8, false), m); G.add(tube);
+  for (const [tt, dir] of [[t0 + hA / 2, T(t0 + hA / 2).negate()], [t1 - hA / 2, T(t1 - hA / 2)]]) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(HR, HL, 18), m); cone.position.copy(P(tt)); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); G.add(cone);
+    // schwarzer Umriss: etwas größere Kopie, nur Rückseiten gezeichnet (Inverted-Hull-Verfahren)
+    const ol = new THREE.Mesh(new THREE.ConeGeometry(HR + 0.009, HL + 0.022, 18), new THREE.MeshBasicMaterial({ color: '#000000', side: THREE.BackSide })); ol.position.copy(cone.position); ol.quaternion.copy(cone.quaternion); G.add(ol);
+  }
+}
+/* Standardansicht: planare Teilchen in Aufsicht, sonst Hauptachse senkrecht, leicht gedreht (15°) und von oben gekippt,
+   damit kein Ligand genau hinter einem anderen oder hinter der Achse liegt */
+function viewMatrix(r, Mx) {
+  const P = r.c.pos.map(p => V3(p).applyMatrix4(Mx));
+  const M = new THREE.Matrix4(), rot = (ax, a) => new THREE.Matrix4().makeRotationAxis(ax, a);
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+  let n = null;
+  for (let i = 0; i < P.length && !n; i++) for (let j = i + 1; j < P.length && !n; j++) { const c = new THREE.Vector3().crossVectors(P[i], P[j]); if (c.length() > 1e-3) n = c.normalize(); }
+  const planar = P.length >= 3 && n && P.every(p => Math.abs(p.dot(n)) < 1e-3);
+  if (planar) {
+    if (Math.abs(n.y) > 0.99) return M.multiply(rot(Z, Math.PI / 2)).multiply(rot(X, Math.PI / 2)); // Hauptachse ⟂ Ebene: von oben, eine Ecke nach oben
+    return M.makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(n, Z)); // Ebene liegt schon in der Bildebene
+  }
+  const tilt = r.c.poly.id === 'tbp' && r.c.types.every(t => t === 'X') ? 0.2 : 0.35;
+  let ry = 15 * Math.PI / 180;
+  if (r.c.types.filter(t => t === 'E').length >= 2) { // mehrere freie Paare: Drehung suchen, bei der sich keine Domänen überdecken
+    let best = -1;
+    for (let deg = 0; deg < 180; deg += 5) {
+      const R = new THREE.Matrix4().multiply(rot(X, tilt)).multiply(rot(Y, deg * Math.PI / 180));
+      const Q = P.map(p => p.clone().applyMatrix4(R)).concat([new THREE.Vector3()]);
+      let mn = 9; for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) mn = Math.min(mn, Math.hypot(Q[i].x - Q[j].x, Q[i].y - Q[j].y));
+      if (mn > best + 1e-3) { best = mn; ry = deg * Math.PI / 180; }
+    }
+  }
+  return M.multiply(rot(X, tilt)).multiply(rot(Y, ry));
+}
+function resetView() { if (!THREE_OK) return; const r = cur(); world.quaternion.setFromRotationMatrix(viewMatrix(r, alignMatrix(r))); dist = 11; need = true; }
+if (THREE_OK) {
+  const pts = new Map(); let lastD = 0;
+  vEl.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; vEl.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); vEl.style.cursor = 'grabbing'; });
+  vEl.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId);
+    if (pts.size === 1) world.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((e.clientY - p.y) * 0.008, (e.clientX - p.x) * 0.008, 0)));
+    else if (pts.size === 2) { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [a, b] = [...pts.values()]; const dd = Math.hypot(a.x - b.x, a.y - b.y); if (lastD) dist = Math.min(22, Math.max(5, dist * lastD / dd)); lastD = dd; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); need = true;
+  });
+  const up = e => { pts.delete(e.pointerId); lastD = 0; vEl.style.cursor = ''; };
+  vEl.addEventListener('pointerup', up); vEl.addEventListener('pointercancel', up);
+  vEl.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(22, Math.max(5, dist * Math.exp(e.deltaY * 0.001))); need = true; }, { passive: false });
+  (function loop() { if (need) { camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0); renderer.render(scene, camera); need = false; } requestAnimationFrame(loop); })();
+  new MutationObserver(() => build()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-user-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => build());
+}
+$('vReset').onclick = () => resetView();
+/* Symmetrieoperation vorführen */
+function play(k) {
+  if (!THREE_OK || S.anim) return;
+  const d = display(), insts = instances(d.sym, k); if (!insts.length) return;
+  const idx = (S.animIdx[k] || 0) % insts.length; S.animIdx[k] = idx + 1;
+  const op = insts[idx];
+  if (!PARTS.length || !BUILT) build(true); ANIMTOKEN++; S.anim = { k, idx }; buildSym(); renderElems(d.sym); renderToolbar();
+  const tok = ANIMTOKEN, Mx = BUILT.Mx, ax = op.d ? V3(op.d).applyMatrix4(Mx).normalize() : null;
+  const deg = op.ang ? Math.round(op.ang * 180 / Math.PI) : 0, sym = x => `<i>${x[0]}</i><sub>${x.slice(1)}</sub>`;
+  const txt = op.op === 'rot' ? `${sym(isFinite(op.n) ? 'C' + op.n : 'C∞')}: ${tr('Drehung um', 'rotation by')} ${deg}°${isFinite(op.n) ? '' : tr(' (beliebiger Winkel)', ' (any angle)')}` : op.op === 'S' ? `${sym('S' + op.n)}: ${tr('Drehung um', 'rotation by')} ${deg}°${tr(', dann Spiegelung senkrecht zur Achse', ', then reflection perpendicular to the axis')}` : op.op === 'mir' ? tr('<i>σ</i>: Spiegelung an der Ebene', '<i>σ</i>: reflection in the plane') : tr('<i>i</i>: Inversion am Zentrum', '<i>i</i>: inversion through the centre');
+  const om = $('opmsg'); om.innerHTML = txt; om.classList.add('show');
+  const refl = (n, u) => { const f = 1 - 2 * u, c = f - 1, [x, y, z] = [n.x, n.y, n.z]; return new THREE.Matrix4().set(1 + c * x * x, c * x * y, c * x * z, 0, c * y * x, 1 + c * y * y, c * y * z, 0, c * z * x, c * z * y, 1 + c * z * z, 0, 0, 0, 0, 1); };
+  // Jedes Atom bzw. jede Keule läuft auf ihrer eigenen Bahn: Drehung auf Kreisbögen, Spiegelung senkrecht durch die Ebene,
+  // Inversion geradlinig durch das Zentrum (alles trifft sich dort); die Kugeln behalten ihre Größe.
+  const M = u => {
+    if (op.op === 'rot') return new THREE.Matrix4().makeRotationAxis(ax, u * op.ang);
+    if (op.op === 'S') return u < 0.5 ? new THREE.Matrix4().makeRotationAxis(ax, 2 * u * op.ang) : refl(ax, 2 * u - 1).multiply(new THREE.Matrix4().makeRotationAxis(ax, op.ang));
+    if (op.op === 'mir') return refl(ax, u);
+    const f = 1 - 2 * u; return new THREE.Matrix4().makeScale(f, f, f);
+  };
+  const keep = new Set(); PARTS.forEach(p => { keep.add(p.sphere); keep.add(p.bond); keep.add(p.lobe); });
+  G.children.forEach((o, i) => { if (i > 0 && !keep.has(o)) o.visible = false; }); // Polyeder und Kontakte während der Bewegung ausblenden
+  const Y = new THREE.Vector3(0, 1, 0), O = new THREE.Vector3();
+  // Quetschen: Bei Spiegelung werden Kugeln, Bindungen und Keulen auf die Ebene zusammengedrückt und auf der anderen Seite
+  // wieder auseinandergezogen (Faktor |1−2u| längs der Ebenennormalen); bei der Inversion schrumpft alles im Zentrum auf einen Punkt.
+  const squashM = (n, k, c) => { k = Math.max(k, 0.15); const S3 = n ? new THREE.Matrix4().set(1 + (k - 1) * n.x * n.x, (k - 1) * n.x * n.y, (k - 1) * n.x * n.z, 0, (k - 1) * n.y * n.x, 1 + (k - 1) * n.y * n.y, (k - 1) * n.y * n.z, 0, (k - 1) * n.z * n.x, (k - 1) * n.z * n.y, 1 + (k - 1) * n.z * n.z, 0, 0, 0, 0, 1) : new THREE.Matrix4().makeScale(k, k, k);
+    return new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(S3).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)); };
+  // Beleuchtung: Die Flächennormalen werden NICHT mitgequetscht – sonst wird eine plattgedrückte Kugel überall gleich hell bzw. dunkel
+  // (flache Scheibe). Dazu bekommt jedes Teil eine eigene Materialkopie, deren Shader die Normale mit nFix = Aᵀ·Q·A⁻ᵀ vorkorrigiert.
+  const nfix = m => { if (!m.userData.nFix) { const u = { value: new THREE.Matrix3() }, mat = m.material.clone();
+      mat.onBeforeCompile = sh => { sh.uniforms.nFix = u; sh.vertexShader = 'uniform mat3 nFix;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = nFix * vec3( normal );'); };
+      mat.customProgramCacheKey = () => 'nfix'; m.material = mat; m.userData.nFix = u; } return m.userData.nFix.value; };
+  const fixNormals = (o, Q) => { o.updateMatrix(); const walk = (x, A) => { const Ax = A.clone().multiply(x.matrix); if (x.isMesh) { const L = new THREE.Matrix3().setFromMatrix4(Ax), q = new THREE.Matrix3().setFromMatrix4(Q);
+      nfix(x).copy(L.clone().transpose().multiply(q).multiply(L.clone().invert().transpose())); } x.children.forEach(ch => walk(ch, Ax)); }; walk(o, new THREE.Matrix4()); };
+  const apply = (o, sq, c, nn) => { o.updateMatrix(); if (sq) { const Q = squashM(nn === undefined ? sq.n : nn, sq.k, c); fixNormals(o, Q); o.matrixAutoUpdate = false; o.matrix.premultiply(Q); } else { fixNormals(o, new THREE.Matrix4()); o.matrixAutoUpdate = true; } };
+  const place = (Mt, sq) => {
+    if (CENTER) apply(CENTER, sq, O);
+    for (const p of PARTS) {
+      const v = p.d.clone().applyMatrix4(Mt), Lv = v.length();
+      if (p.lobe) { p.lobe.visible = Lv > 1e-3; if (Lv > 1e-3) { orientLobe(p.lobe, v.clone().normalize()); p.lobe.scale.setScalar(Lv); } apply(p.lobe, sq, O); continue; }
+      const q = v.multiplyScalar(p.r), Lq = q.length();
+      p.sphere.position.copy(q); apply(p.sphere, sq, q);
+      p.bond.visible = Lq > 1e-3;
+      if (Lq > 1e-3) {
+        const b = q.clone().normalize(); p.bond.position.copy(q).multiplyScalar(0.5); p.bond.quaternion.setFromUnitVectors(Y, b); p.bond.scale.set(1, Lq / p.L0, 1);
+        let nn = sq && sq.n ? sq.n.clone().addScaledVector(b, -sq.n.dot(b)) : null; // nur die Dicke quetschen, Enden bleiben an den Atomen
+        if (sq && sq.n) { if (nn.length() < 1e-3) nn = null; else nn.normalize(); }
+        apply(p.bond, sq && sq.n && nn ? sq : null, p.bond.position.clone(), nn);
+      }
+    }
+  };
+  const squash = u => op.op === 'mir' ? { n: ax, k: Math.abs(1 - 2 * u) } : op.op === 'inv' ? { n: null, k: Math.abs(1 - 2 * u) } : op.op === 'S' && u >= 0.5 ? { n: ax, k: Math.abs(1 - 2 * (2 * u - 1)) } : null;
+  const still = PARTS.every(p => p.d.clone().applyMatrix4(M(0.5)).distanceTo(p.d) < 1e-3 && p.d.clone().applyMatrix4(M(1)).distanceTo(p.d) < 1e-3);
+  if (still) om.innerHTML += '<br>' + tr('Alle Atome liegen auf diesem Element und bleiben an ihrem Platz.', 'All atoms lie on this element and stay in place.');
+  const dur = op.op === 'S' ? 2600 : 1700;
+  // Bei Spiegelungen erst die Ansicht so drehen, dass die Ebene schräg zu sehen ist (weder von vorn noch genau von der Kante):
+  // Die Normale soll nur etwa 18° aus der Bildebene herauszeigen: Die Ebene ist noch als schmale Fläche zu sehen, die Atome laufen aber
+  // fast ganz in der Bildebene. Läge viel Bewegung in der Tiefe, sähe eine Spiegelung (Atome werden je nach Seite größer/kleiner) wie eine Drehung aus.
+  let turn = null;
+  if (op.op === 'mir' || op.op === 'S') {
+    const q0 = world.quaternion.clone(), nw = ax.clone().applyQuaternion(q0), Z = new THREE.Vector3(0, 0, 1);
+    const p = new THREE.Vector3(nw.x, nw.y, 0); if (p.length() < 0.15) p.set(1, 0, 0); p.normalize();
+    const b = 18 * Math.PI / 180, nt = p.multiplyScalar(Math.cos(b)).add(new THREE.Vector3(0, 0, (nw.z < 0 ? -1 : 1) * Math.sin(b))).normalize();
+    // Zusätzlich die Blickrichtung um die Normale drehen: Die Fußpunkte der bewegten Atome in der Ebene sollen zum Betrachter zeigen.
+    // Dann laufen die Atome sichtbar geradlinig aufeinander zu (vor dem Zentralatom), während eine Drehung, die dieselben Atome
+    // vertauschen würde (z. B. C2 bei CH4), einen Bogen um das Zentrum beschreiben müsste – Spiegelung und Drehung sind unterscheidbar.
+    const Mr = op.op === 'mir' ? refl(ax, 1) : null, m = new THREE.Vector3(); let rmax = 0;
+    if (Mr) for (const q of PARTS) { if (q.lobe) continue; const a0 = q.d.clone().multiplyScalar(q.r), a1 = q.d.clone().applyMatrix4(Mr).multiplyScalar(q.r); rmax = Math.max(rmax, q.r); if (a0.distanceTo(a1) > 1e-3) m.add(a0.add(a1).multiplyScalar(0.5)); }
+    m.addScaledVector(ax, -m.dot(ax));
+    let q1;
+    if (Mr && m.length() > 0.2 * rmax) {
+      const mw = m.normalize().applyQuaternion(q0), wt = Z.clone().addScaledVector(nt, -Z.dot(nt)).normalize();
+      const Bw = new THREE.Matrix4().makeBasis(nw, mw, nw.clone().cross(mw)), Bt = new THREE.Matrix4().makeBasis(nt, wt, nt.clone().cross(wt));
+      q1 = new THREE.Quaternion().setFromRotationMatrix(Bt.multiply(Bw.transpose())).multiply(q0);
+    } else q1 = new THREE.Quaternion().setFromUnitVectors(nw, nt).multiply(q0);
+    if (q0.angleTo(q1) > 8 * Math.PI / 180) turn = { q0, q1, t: performance.now(), dur: 750 };
+  }
+  // Bahnen: Bei Spiegelung und Inversion zeigt eine gestrichelte Gerade von jedem bewegten Atom zu seinem Bildpunkt den Weg
+  // (senkrecht durch die Ebene bzw. durchs Zentrum); bei Spiegelungen markiert ein Punkt den Durchstoßpunkt in der Ebene.
+  const PATHS = [];
+  if (op.op === 'mir' || op.op === 'inv') {
+    const col = dark() ? '#d7dceb' : '#4a5266', M1 = M(1);
+    for (const p of PARTS) { if (p.lobe) continue; const a = p.d.clone().multiplyScalar(p.r), b2 = p.d.clone().applyMatrix4(M1).multiplyScalar(p.r); if (a.distanceTo(b2) < 1e-3) continue;
+      const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b2]), new THREE.LineDashedMaterial({ color: col, dashSize: 0.09, gapSize: 0.07, transparent: true, opacity: 0.85 })); ln.computeLineDistances(); G.add(ln); PATHS.push(ln);
+      if (op.op === 'mir') { const dt = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: col })); dt.position.copy(a).add(b2).multiplyScalar(0.5); G.add(dt); PATHS.push(dt); } }
+  }
+  let t0 = performance.now();
+  // vom Nutzer ausgelöste Vorführung: läuft auch bei „Bewegung reduzieren“, sonst wäre nichts zu sehen
+  (function step(now) {
+    if (tok !== ANIMTOKEN) return;
+    if (turn) {
+      const w = Math.min(1, (performance.now() - turn.t) / turn.dur), e = w < 0.5 ? 2 * w * w : 1 - Math.pow(-2 * w + 2, 2) / 2;
+      world.quaternion.copy(turn.q0).slerp(turn.q1, e); need = true;
+      if (w >= 1) { turn = null; t0 = performance.now(); }
+      requestAnimationFrame(step); return;
+    }
+    let u = Math.max(0, Math.min(1, (performance.now() - t0) / dur)); const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const Me = M(e); place(Me, e < 1 ? squash(e) : null); need = true;
+    // Bei Spiegelung/Inversion die Bindungen weitgehend ausblenden: Ein starrer Stab, der durch die Ebene kürzer und wieder länger wird,
+    // sieht sonst wie ein Stab aus, der sich zum Betrachter hin dreht. So sieht man die Atome einzeln geradlinig laufen.
+    if (op.op === 'mir' || op.op === 'inv') { const f = u >= 1 ? 1 : Math.max(0.12, Math.min(1, Math.abs(u - 0.5) * 2 > 0.8 ? (Math.abs(u - 0.5) * 2 - 0.8) / 0.2 : 0.12));
+      PARTS.forEach(p => { if (!p.bond) return; const m = p.bond.material; m.transparent = f < 1; m.opacity = f; m.depthWrite = f >= 1; }); }
+    if (u < 1) requestAnimationFrame(step);
+    else {
+      // Endzustand stehen lassen (kein Zurückspringen); neue Lagen merken, damit weitere Operationen dort weitermachen
+      PATHS.forEach(o => { G.remove(o); o.geometry.dispose(); o.material.dispose(); });
+      const M1 = M(1), before = PARTS.filter(p => p.lobe).map(p => p.d.clone());
+      PARTS.forEach(p => { p.d.applyMatrix4(M1).normalize(); });
+      const lobesKept = PARTS.filter(p => p.lobe).every(p => before.some(b => b.distanceTo(p.d) < 1e-3));
+      G.children.forEach(o => { if (!PARTS.some(p => p.lobe === o || p.bond === o)) o.visible = true; });
+      S.anim = null; buildSym(); renderElems(display().sym); renderToolbar();
+      if (!lobesKept) om.innerHTML += '<br>' + tr('Die drei Keulen sind ein Modellbild mit geringerer Symmetrie als das Molekül: Sie landen hier auf neuen Plätzen.', 'The lone-pair lobes are a model picture with lower symmetry than the molecule: here they end up in new places.');
+      const t2 = ANIMTOKEN; setTimeout(() => { if (t2 === ANIMTOKEN) om.classList.remove('show'); }, lobesKept && !still ? 1800 : 5000);
+    }
+  })(t0);
+}
+$('vTop').onclick = () => { if (!THREE_OK) return; world.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)); need = true; };
+
+/* Sprache und Darstellung */
+let THEME = 'auto';
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+function applyTheme() {
+  if (THEME === 'auto') delete document.documentElement.dataset.userTheme; else document.documentElement.dataset.userTheme = THEME;
+  $('themeBtn').textContent = { auto: '◐ Auto', light: tr('☀ Hell', '☀ Light'), dark: tr('☾ Dunkel', '☾ Dark') }[THEME];
+  $('themeBtn').title = tr('Darstellung: automatisch, hell, dunkel', 'Appearance: automatic, light, dark');
+}
+$('themeBtn').onclick = () => { THEME = { auto: 'light', light: 'dark', dark: 'auto' }[THEME]; store('vsepr-theme', THEME); applyTheme(); renderGallery(); build(); };
+$('langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === LANG) return; LANG = b.dataset.lang; store('vsepr-lang', LANG); applyI18n(); applyTheme(); renderGallery(); renderAll(); });
+function renderAll() { document.body.classList.toggle('expert', S.expert); if (!S.expert && S.geo === 'model') S.geo = 'ideal'; markGallery(); renderToolbar(); renderInfo(); renderIso(); renderMatrix(); renderModel(); build(); }
+
+function start(d) {
+  try { S.expert = localStorage.getItem('vsepr-expert') === '1'; } catch (e) {}
+  LANG = load('vsepr-lang') === 'de' ? 'de' : 'en'; THEME = ['light', 'dark'].includes(load('vsepr-theme')) ? load('vsepr-theme') : 'auto';
+  applyI18n(); applyTheme();
+  if (d && d.ep) Object.assign(S, d, { show: { ...(d.show || {}) }, anim: null });
+  renderGallery();
+  if (S.mol) { const keep = S.sel, mol = molOf(); S.ep = mol.ep; S.m = mol.m; compute(); S.sel = d && d.ep && keep < ROWS.length ? keep : obsIndex(mol, ROWS, BEST); }
+  else { compute(); if (S.sel >= ROWS.length) S.sel = BEST; }
+  resetView(); renderAll(); leaveExpertOnly();
+}
+window.claude?.hot?.snapshot?.(() => ({ ep: S.ep, m: S.m, sel: S.sel, mol: S.mol, view: S.view, geo: S.geo, s: S.s, k: S.k, show: S.show, lab: S.lab, poly: S.poly, lp: S.lp, expert: S.expert }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

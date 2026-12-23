@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About – The VSEPR Explorer</title>
+<meta name="description" content="About The VSEPR Explorer, an interactive 3D teaching app for the valence shell electron pair repulsion model.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#f4f2ec;--ink:#1d2433;--muted:#6b7180;--line:#dcd8cd;--card:#fffdf8;--link:#2f5fb3}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--ink:#e6e8ec;--muted:#9aa1ad;--line:#2c313b;--card:#1b1f27;--link:#8fb3ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:36px 22px 60px}
+h1{font:500 30px/1.2 "IBM Plex Serif",serif;margin:0 0 4px}
+h2{font:500 20px/1.3 "IBM Plex Serif",serif;margin:34px 0 8px}
+p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:22px}li{margin:3px 0}
+a{color:var(--link)}
+.muted{color:var(--muted);font-size:13px}.lead{font-size:16.5px}
+.refs li{margin:8px 0}
+.de{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:30px 0 0}
+.de h2{margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="./">← The VSEPR Explorer</a></p>
+
+<h1>About The VSEPR Explorer</h1>
+<p class="lead">An interactive 3D teaching app for the valence shell electron pair repulsion (VSEPR) model, made for first-year chemistry students and their teachers. It takes the step from the electron-pair polyhedron to the molecular shape apart, shows why one arrangement wins, and asks how well the result agrees with measured structures.</p>
+
+<h2>What it does</h2>
+<ul>
+<li><b>Gallery</b> – 34 real molecules and ions, ordered by the number of electron pairs (2 to 9) and by type AX<sub><i>m</i></sub>E<sub><i>n</i></sub>, from CO<sub>2</sub> to [XeF<sub>5</sub>]<sup>−</sup>. Types without known examples can be explored too.</li>
+<li><b>Electron geometry and molecule</b> – each species can be shown as the polyhedron of all electron pairs or as the molecule, with lone pairs drawn as lobes.</li>
+<li><b>Possible molecular shapes</b> – all distinct ways of placing the lone pairs on the polyhedron, ranked by Gillespie's counting rule: first few lone pair–lone pair contacts at the smallest angle, then few lone pair–bonding pair contacts, then the next larger angle.</li>
+<li><b>Repulsion balance</b> – a table of all LP–LP, LP–BP and BP–BP contacts by angle (90°, 120°, 180° …). Clicking a cell or a column draws the contacts as curved double arrows in the 3D view.</li>
+<li><b>Ideal and measured</b> – the ideal VSEPR angles side by side with measured angles; where molecules deviate (lone pairs that compress bond angles, heavy central atoms, stereochemically inactive lone pairs) the app says so.</li>
+<li><b>Symmetry</b> – the point group of the polyhedron and of the molecule, the symmetry descent between them, and all symmetry elements, which can be shown one kind at a time and played as animated operations.</li>
+<li><b>Expert mode</b> – a simple repulsion model on the sphere (adjustable lone-pair size and steepness), model sums, cases beyond 9 electron pairs and coordination polyhedra that are not VSEPR cases, such as [PtCl<sub>4</sub>]<sup>2−</sup>, CsCl or close packings.</li>
+</ul>
+<p>The interface is available in English and German, with a light and a dark theme.</p>
+
+<h2>Where the data come from</h2>
+<ul>
+<li>Measured angles are common gas-phase or textbook values, largely after Gillespie &amp; Hargittai [1]; the app uses only the angles, bond lengths are schematic. Individual references are being added; so far [XeF<sub>5</sub>]<sup>−</sup> is referenced individually [5].</li>
+<li>Ideal polyhedra for 2 to 12 points come from minimising the repulsion of points on a sphere (Thomson problem), with chemically relevant alternatives such as the square pyramid, the trigonal prism or the cube.</li>
+<li>Point groups, symmetry elements, the lone-pair arrangements and the contact counts are computed by the app itself.</li>
+</ul>
+<p>VSEPR is a qualitative model. The app shows where it works and, in the section <i>Limits of the model</i>, where it does not.</p>
+
+<h2>Key references</h2>
+<ol class="refs">
+<li>R. J. Gillespie, I. Hargittai: <i>The VSEPR Model of Molecular Geometry</i>. Allyn &amp; Bacon, Boston 1991 (reprint Dover 2012).</li>
+<li>R. J. Gillespie, E. A. Robinson: Models of molecular geometry. <i>Chem. Soc. Rev.</i> <b>2005</b>, 34, 396–407. <a href="https://doi.org/10.1039/B405359C">doi:10.1039/B405359C</a></li>
+<li>R. J. Gillespie: Fifty years of the VSEPR model. <i>Coord. Chem. Rev.</i> <b>2008</b>, 252, 1315–1327.</li>
+<li>R. J. Gillespie, E. A. Robinson: The importance of ligand–ligand interactions for molecular geometry and the ligand close-packing model. <i>C. R. Chimie</i> <b>2005</b>, 8, 1631–1644. <a href="https://doi.org/10.1016/j.crci.2005.03.006">doi:10.1016/j.crci.2005.03.006</a></li>
+<li>K. O. Christe, E. C. Curtis, D. A. Dixon, H. P. Mercier, J. C. P. Sanders, G. J. Schrobilgen: The pentafluoroxenate(IV) anion, XeF<sub>5</sub><sup>−</sup>: the first example of a pentagonal planar AX<sub>5</sub> species. <i>J. Am. Chem. Soc.</i> <b>1991</b>, 113, 3351–3361. <a href="https://doi.org/10.1021/ja00009a021">doi:10.1021/ja00009a021</a></li>
+<li>A. E. Clauss, F. Weinhold et al.: Rabbit-ears hybrids, VSEPR sterics, and other orbital anachronisms. <i>Chem. Educ. Res. Pract.</i> <b>2014</b>, 15, 417–434.</li>
+</ol>
+
+<h2>Who made it</h2>
+<p>Developed by Frank Hoffmann (University of Hamburg), together with Claude (Anthropic). The app is a prototype; corrections and suggestions are very welcome: <a href="mailto:Frank.Hoffmann@uni-hamburg.de">Frank.Hoffmann@uni-hamburg.de</a> or as an issue on <a href="https://github.com/crystalsymmetry/vsepr">GitHub</a>.</p>
+<p>Related apps: <a href="https://crystalsymmetry.github.io/rcsr/">The RCSR Explorer</a>.</p>
+
+<h2>Technical notes</h2>
+<p>The app is a single HTML page. It uses <a href="https://threejs.org/">three.js</a> r128 (MIT licence) and the IBM Plex fonts (SIL Open Font License), both served from this website. There are no cookies and no tracking – see <a href="legal.html">Legal notice &amp; privacy</a>.</p>
+
+<div class="de" lang="de">
+<h2>Kurz auf Deutsch</h2>
+<p>Der VSEPR-Explorer ist eine interaktive 3D-App für die Lehre im ersten Semester. Er zeigt den Weg vom Elektronenpaar-Polyeder zur Molekülgestalt, ordnet die möglichen Lagen der freien Paare nach der Abzählregel von Gillespie, macht die Abstoßungsbilanz (LP–LP, LP–BP, BP–BP nach Winkeln) sichtbar und vergleicht ideale mit gemessenen Winkeln. Punktgruppen, Symmetrieabstieg und alle Symmetrieelemente lassen sich einblenden und als Operation abspielen. Die Oberfläche gibt es auf Deutsch und Englisch (Sprachumschaltung oben rechts in der App).</p>
+<p>Entwickelt von Frank Hoffmann (Universität Hamburg) zusammen mit Claude (Anthropic). <a href="legal.html#de">Impressum &amp; Datenschutz</a></p>
+</div>
+</main>
+</body>
+</html>
