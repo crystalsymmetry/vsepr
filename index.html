@@ -1016,14 +1016,18 @@ function renderMatrix() {
   const cell = (t, i) => r.M[t][i] * W[t] * fK(BINS[i].ang, S.k);
   const mx = Math.max(1e-9, ...TYPES.flatMap(([t]) => used.map(i => cell(t, i))));
   const on = (t, i) => S.hl && S.hl.b === i && (S.hl.t === t || S.hl.t === null);
+  // Farbtiefe: im Normalmodus die Stärke EINES Kontakts in der Gillespie-Reihenfolge (erst Winkel, dann Paartyp), unabhängig von der Anzahl;
+  // im Expert-Modus der Beitrag im Spielmodell (Anzahl × Gewicht × Winkelfaktor)
+  const TO = { EE: 0, EX: 1, XX: 2 }, nLev = used.length * 3;
+  const depth = (t, i) => !r.M[t][i] ? 0 : S.expert ? Math.round(cell(t, i) / mx * 55) : Math.round(nLev > 1 ? 10 + 50 * (1 - (used.indexOf(i) * 3 + TO[t]) / (nLev - 1)) : 50);
   const rows = TYPES.filter(([t]) => e || t === 'XX');
   let h = `<thead><tr><th>${tr('Paartyp', 'Pair type')}</th>${used.map(i => `<th><button data-b="${i}" class="${S.hl && S.hl.b === i && S.hl.t === null ? 'on' : ''}"${here(i) ? '' : ' disabled'}>${fmtA(BINS[i].ang)}</button></th>`).join('')}<th class="xp" style="padding:0 8px">${tr('Σ gewichtet', 'Σ weighted')}</th></tr></thead><tbody>`;
   for (const [t, lab, col] of rows) {
     const sum = used.reduce((s, i) => s + cell(t, i), 0);
-    h += `<tr><td><span class="sw" style="background:${col}"></span>${lab}</td>${used.map(i => `<td><button data-b="${i}" data-t="${t}" class="${on(t, i) ? 'on' : ''}" style="background:color-mix(in srgb, ${col} ${Math.round(cell(t, i) / mx * 55)}%, transparent)"${r.M[t][i] ? '' : ' disabled'}>${r.M[t][i]}</button></td>`).join('')}<td class="xp" style="padding:0 8px">${DE(sum.toFixed(2))}</td></tr>`;
+    h += `<tr><td><span class="sw" style="background:${col}"></span>${lab}</td>${used.map(i => `<td><button data-b="${i}" data-t="${t}" class="${on(t, i) ? 'on' : ''}" style="background:color-mix(in srgb, var(--ink) ${Math.round(depth(t, i) * 0.62)}%, transparent)"${r.M[t][i] ? '' : ' disabled'}>${r.M[t][i]}</button></td>`).join('')}<td class="xp" style="padding:0 8px">${DE(sum.toFixed(2))}</td></tr>`;
   }
   $('mx').innerHTML = h + '</tbody>';
-  $('mxNote').innerHTML = tr(`Kontakte für „${nameShape(r)}“${e ? ` (freie Paare: ${lpL(r.c.label)})` : ''}; gezählt an der idealen Geometrie. Farbtiefe = Stärke der Abstoßung.`, `Contacts for “${nameShape(r)}”${e ? ` (lone pairs: ${lpL(r.c.label)})` : ''}; counted on the ideal geometry. Colour depth = strength of repulsion.`);
+  $('mxNote').innerHTML = tr(`Kontakte für „${nameShape(r)}“${e ? ` (freie Paare: ${lpL(r.c.label)})` : ''}; gezählt an der idealen Geometrie. ${S.expert ? 'Farbtiefe = Beitrag im Spielmodell: Anzahl × Gewicht × Winkelfaktor (mit den aktuellen Reglern).' : 'Farbtiefe = Stärke eines einzelnen Kontakts, in der Reihenfolge nach Gillespie: zuerst der Winkel, dann der Paartyp. Die Anzahl spielt dafür keine Rolle.'}`, `Contacts for “${nameShape(r)}”${e ? ` (lone pairs: ${lpL(r.c.label)})` : ''}; counted on the ideal geometry. ${S.expert ? 'Colour depth = contribution in the toy model: number × weight × angle factor (with the current sliders).' : 'Colour depth = strength of a single contact, in Gillespie’s order: first the angle, then the pair type. The number of contacts does not matter for it.'}`);
 }
 $('mx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.b, t = b.dataset.t || null; S.hl = S.hl && S.hl.b === i && S.hl.t === t ? null : { b: i, t }; if (S.view === 'base' && false) S.view = 'mol'; renderMatrix(); build(); });
 function renderModel() {
