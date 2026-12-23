@@ -98,6 +98,7 @@ header .sp{flex:1}
 .qhelp:hover,.qhelp:focus,.qhelp.on{background:var(--ink);color:var(--panel);border-color:var(--ink);outline:none}
 #qtip{position:fixed;z-index:80;max-width:320px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;display:none}
 #qtip b{font-weight:600}
+.thint{font-size:12px;color:var(--faint);font-style:italic;margin-left:4px}
 .tlabel{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-right:3px}
 .tb.ax{font-family:"IBM Plex Mono",monospace;font-size:12.5px;min-width:34px;justify-content:center}
 .canvaswrap{position:relative;height:min(68vh,640px);min-height:380px;background:radial-gradient(ellipse at 50% 38%,light-dark(#fdfcf9,#1d222b) 0%,light-dark(#f1eee6,#171b22) 60%,light-dark(#e6e2d7,#12151b) 100%);touch-action:none;cursor:grab}
@@ -153,7 +154,7 @@ aside{display:flex;flex-direction:column;gap:12px}
 <svg id="flowSvg" aria-hidden="true"></svg>
 </div>
 <div class="trow">
-<div class="tgroup"><span class="tlabel" data-i18n="tlView"></span><button class="tb" id="vBase" data-i18n="vBase" data-i18n-title="vBaseTitle"></button><button class="tb" id="vMol" data-i18n="vMol"></button></div>
+<div class="tgroup"><span class="tlabel" data-i18n="tlView"></span><button class="tb" id="vBase" data-i18n="vBase" data-i18n-title="vBaseTitle"></button><button class="tb" id="vMol" data-i18n="vMol"></button><span class="thint" id="vHint" hidden></span></div>
 <div class="tgroup"><span class="tlabel" data-i18n="tlGeo"></span><button class="tb" id="gIdeal" data-i18n="gIdeal"></button><button class="tb" id="gExp" data-i18n="gExp"></button><button class="tb xp" id="gModel" data-i18n="gModel"></button></div>
 <div class="tgroup"><span class="tlabel" data-i18n="tlShow"></span><button class="tb" id="tPoly" data-i18n="tPoly"></button><button class="tb" id="tLp"><span class="dot" style="background:var(--lp)"></span><span data-i18n="tLp"></span></button></div>
 </div>
@@ -818,6 +819,7 @@ function renderToolbar() {
   flowLayout();
   const e = S.ep - S.m, d = display();
   setOn('vBase', S.view === 'base', e === 0); setOn('vMol', S.view === 'mol', e === 0);
+  $('vHint').textContent = tr('ohne freie Paare: Grundtyp = Molekülgestalt', 'no lone pairs: electron geometry = molecular shape'); $('vHint').hidden = e !== 0;
   setOn('gIdeal', S.geo === 'ideal' || S.view === 'base' || (S.geo === 'exp' && !expAvailable()) || (S.geo === 'model' && !modelAvailable()), S.view === 'base');
   setOn('gExp', S.geo === 'exp' && expAvailable() && S.view === 'mol', !expAvailable() || S.view === 'base');
   setOn('gModel', S.geo === 'model' && modelAvailable(), !modelAvailable());
