@@ -72,7 +72,7 @@ header .sp{flex:1}
 <p data-i18n="subtitle"></p>
 </div>
 <div class="sp"></div>
-<div class="hctl"><div class="langs" id="langs"><button data-lang="en">EN</button><button data-lang="de">DE</button></div><button class="tb" id="themeBtn"></button><button class="tb" id="expBtn" data-i18n="expBtn" data-i18n-title="expTitle"></button><a class="tb" href="about.html" style="text-decoration:none">About</a></div>
+<div class="hctl"><div class="langs" id="langs"><button data-lang="en">EN</button><button data-lang="de">DE</button></div><button class="tb" id="themeBtn"></button><button class="tb" id="quizBtn" data-i18n="quizBtn" data-i18n-title="quizTitle"></button><button class="tb" id="expBtn" data-i18n="expBtn" data-i18n-title="expTitle"></button><a class="tb" href="about.html" style="text-decoration:none">About</a></div>
 </header>
 <section id="gallery" data-i18n-aria="gallery"><button class="tb gnav" id="gPrev" data-i18n-aria="gPrev">‹</button><div class="systems" id="systems"></div><button class="tb gnav" id="gNext" data-i18n-aria="gNext">›</button></section>
 
@@ -108,6 +108,29 @@ header .sp{flex:1}
 #qtip{position:fixed;z-index:80;max-width:320px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;display:none}
 #qtip b{font-weight:600}
 .qhelp[hidden]{display:none}
+/* Quiz */
+body:not(.quiz) #pQuiz,body:not(.quiz) #qcover{display:none}
+body.quiz #gallery,body.quiz .toolbar,body.quiz #left,body.quiz #rz1,body.quiz .refsec,body.quiz #right>.panel:not(#pQuiz){display:none!important}
+body.quiz #stage{grid-template-columns:minmax(0,1fr) 12px var(--iw,380px)}
+@media(max-width:1050px){body.quiz #stage{grid-template-columns:minmax(0,1fr)}}
+body.quiz:not(.qrev) #wrap canvas,body.quiz:not(.qrev) #bigsym,body.quiz:not(.qrev) .viewbtns,body.quiz:not(.qrev) #opmsg,body.quiz:not(.qrev) .hint{visibility:hidden}
+body.quiz.qrev #qcover{display:none}
+#qcover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;pointer-events:none}
+#qcover .f{font:500 64px/1 "IBM Plex Serif",serif}
+#qcover .q{font-size:14px;color:var(--mute)}
+#pQuiz .qform{font:500 30px/1.15 "IBM Plex Serif",serif;margin:2px 0 4px}
+#pQuiz .qlab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+.qgrid{display:flex;flex-wrap:wrap;gap:5px}
+.qb{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;color:var(--ink);line-height:1.3}
+.qb:hover:not(:disabled){border-color:var(--mute)}
+.qb.right{background:light-dark(#dff3e6,#1d3a28);border-color:light-dark(#8cc9a2,#3f7d55);color:light-dark(#1f6b3d,#a9e3bd)}
+.qb.wrong{background:light-dark(#fbe3e1,#3d2222);border-color:light-dark(#e0a49e,#8a4a44);color:light-dark(#9b3a30,#f0b0a8)}
+.qb:disabled:not(.right):not(.wrong){opacity:.4;cursor:default}
+.qb:disabled{cursor:default}
+.qfb{margin-top:14px;font-size:13.5px;min-height:20px}
+.qfb.ok{color:light-dark(#1f6b3d,#a9e3bd)}
+.qact{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.qscore{margin-left:auto;font-size:12px;color:var(--faint)}
 .tlabel{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-right:3px}
 .tb.ax{font-family:"IBM Plex Mono",monospace;font-size:12.5px;min-width:34px;justify-content:center}
 .canvaswrap{position:relative;height:min(68vh,640px);min-height:380px;background:radial-gradient(ellipse at 50% 38%,light-dark(#fdfcf9,#1d222b) 0%,light-dark(#f1eee6,#171b22) 60%,light-dark(#e6e2d7,#12151b) 100%);touch-action:none;cursor:grab}
@@ -189,6 +212,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 </div>
 </div>
 <div class="canvaswrap" id="wrap">
+<div id="qcover"></div>
 <div class="msg" id="vmsg" data-i18n="loading"></div>
 <div class="bigsym" id="bigsym"></div>
 <div class="viewbtns"><button class="tb" id="vReset" data-i18n="vReset"></button><button class="tb" id="vTop" data-i18n="vTop" data-i18n-title="vTopTitle"></button></div>
@@ -198,6 +222,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 </div>
 <div class="rz" id="rz2" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-title="rzTitle"></div>
 <aside class="side" id="right">
+<div class="panel" id="pQuiz"></div>
 <div class="panel" id="pMol"></div>
 <div class="panel"><div class="phead"><h4><span data-i18n="symH"></span> <span id="symWhat" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h4><span class="tgroup"><button class="tb sm" id="sAll" data-i18n="sAll"></button><button class="tb sm" id="tLab" data-i18n="tLab"></button></span></div><div class="elist" id="elist"></div><p class="muted" style="margin:8px 0 0" data-i18n="playNote"></p></div>
 </aside>
@@ -505,6 +530,7 @@ const I18N = {
   proto: ['Prototyp 0.4', 'Prototype 0.4'],
   subtitle: ['Vom Elektronenpaar-Polyeder zur Molekülgestalt: Welche Anordnung hat die kleinste Abstoßung, welche Symmetrie bleibt übrig, und wie gut stimmt das mit dem Experiment überein?', 'From electron-pair polyhedron to molecular shape: which arrangement has the least repulsion, which symmetry remains, and how well does it agree with experiment?'],
   expBtn: ['Expertenmodus', 'Expert mode'],
+  quizBtn: ['Quiz', 'Quiz'], quizTitle: ['Quiz: Grundtyp und Molekülgestalt zu einer Formel bestimmen', 'Quiz: determine electron geometry and molecular shape from a formula'],
   expTitle: ['Spielmodell, Modellsummen und alternative Polyeder einblenden', 'Show toy model, model sums and alternative polyhedra'],
   gallery: ['Galerie', 'Gallery'], gPrev: ['Galerie zurück', 'Gallery back'], gNext: ['Galerie weiter', 'Gallery forward'],
   tlEp: ['Elektronenpaare', 'Electron pairs'], tlType: ['Typ', 'Type'], tlView: ['Ansicht', 'View'],
@@ -841,7 +867,7 @@ function renderToolbar() {
   setOn('sAll', L.length && L.every(x => S.show[x.k]), !L.length || !!S.anim);
   setOn('tLab', S.lab, !L.some(x => S.show[x.k]));
   setOn('vTop', false, !d.sym.principal);
-  setOn('expBtn', S.expert, false);
+  setOn('expBtn', S.expert, Q.on); setOn('quizBtn', Q.on, false);
 }
 $('epRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ep = +b.dataset.ep; pickType(ep, ep <= 7 ? ({ 2: 2, 3: 3, 4: 4, 5: 3, 6: 4, 7: 5 })[ep] : ep); });
 $('typeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickType(S.ep, +b.dataset.m); });
@@ -1491,7 +1517,67 @@ $('langs').addEventListener('click', e => { const b = e.target.closest('[data-la
   mk('rz1', 'vsepr-lw', '--lw', 260, 560, (ev, r) => ev.clientX - r.left - 18, 'left');
   mk('rz2', 'vsepr-iw', '--iw', 280, 620, (ev, r) => r.right - 18 - ev.clientX, 'right');
 })();
-function renderAll() { document.body.classList.toggle('expert', S.expert); if (!S.expert && S.geo === 'model') S.geo = 'ideal'; markGallery(); renderToolbar(); renderInfo(); renderIso(); renderMatrix(); renderModel(); build(); }
+/* ---------- Quiz: Formel → Grundtyp und Molekülgestalt ---------- */
+const QBASE = [['lin', 'linear', 'linear'], ['trig', 'trigonal-planar', 'trigonal planar'], ['td', 'tetraedrisch', 'tetrahedral'], ['tbp', 'trigonal-bipyramidal', 'trigonal bipyramidal'], ['oh', 'oktaedrisch', 'octahedral'], ['pbp', 'pentagonal-bipyramidal', 'pentagonal bipyramidal']];
+const QSHAPES = [['lin', 'linear', 'linear'], ['bent', 'gewinkelt', 'bent'], ['trig', 'trigonal-planar', 'trigonal planar'], ['pyr', 'trigonal-pyramidal', 'trigonal pyramidal'], ['T', 'T-förmig', 'T-shaped'], ['td', 'tetraedrisch', 'tetrahedral'],
+  ['seesaw', 'wippenförmig', 'seesaw'], ['sq', 'quadratisch-planar', 'square planar'], ['tbp', 'trigonal-bipyramidal', 'trigonal bipyramidal'], ['sqpyr', 'quadratisch-pyramidal', 'square pyramidal'], ['oh', 'oktaedrisch', 'octahedral'], ['pent', 'pentagonal-planar', 'pentagonal planar'], ['pbp', 'pentagonal-bipyramidal', 'pentagonal bipyramidal']];
+const QKEY_BASE = { 2: 'lin', 3: 'trig', 4: 'td', 5: 'tbp', 6: 'oh', 7: 'pbp' };
+const QKEY_SHAPE = { AX2: 'lin', AX3: 'trig', AX2E: 'bent', AX4: 'td', AX3E: 'pyr', AX2E2: 'bent', AX5: 'tbp', AX4E: 'seesaw', AX3E2: 'T', AX2E3: 'lin', AX6: 'oh', AX5E: 'sqpyr', AX4E2: 'sq', AX7: 'pbp', AX5E2: 'pent' };
+// Fälle, bei denen die VSEPR-Antwort nicht eindeutig oder nicht zutreffend ist, bleiben draußen (XeF6, [TeCl6]2−)
+const QSKIP = ['xef6', 'tecl6'];
+const Q = { on: false, pool: [], i: 0, id: null, ans: {}, wrong: {}, rev: false, shown: false, n: 0, first: 0, prev: null };
+const qPool = () => MOL.filter(m => !m.xp && !m.gen && m.ep <= 7 && QKEY_SHAPE[m.t] && !QSKIP.includes(m.id)).map(m => m.id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function quizNext() {
+  if (Q.i >= Q.pool.length) { Q.pool = shuffle(qPool()); Q.i = 0; }
+  Q.id = Q.pool[Q.i++]; Q.ans = {}; Q.wrong = { base: new Set(), shape: new Set() }; Q.rev = false; Q.shown = false;
+  pickMol(Q.id); S.view = 'mol'; S.lp = true; S.geo = 'ideal'; S.poly = false; S.hl = null; renderAll();
+}
+function quizReveal() {
+  if (Q.rev) return; Q.rev = true; Q.n++;
+  if (!Q.shown && !Q.wrong.base.size && !Q.wrong.shape.size) Q.first++;
+  document.body.classList.add('qrev'); resetView(); renderQuiz();
+}
+function renderQuiz() {
+  document.body.classList.toggle('quiz', Q.on); document.body.classList.toggle('qrev', Q.on && Q.rev);
+  if (!Q.on) return;
+  const mol = MOL.find(m => m.id === Q.id); if (!mol) return;
+  const kb = QKEY_BASE[mol.ep], ks = QKEY_SHAPE[mol.t], f = mt(mol, 'f');
+  const grid = (q, list, key) => list.map(([k, de, en]) => {
+    const right = Q.ans[q] === k || (Q.rev && k === key), wrong = Q.wrong[q].has(k);
+    return `<button class="qb${right ? ' right' : wrong ? ' wrong' : ''}" data-q="${q}" data-k="${k}"${Q.rev || Q.ans[q] || wrong ? ' disabled' : ''}>${tr(de, en)}</button>`; }).join('');
+  const baseName = tr(...QBASE.find(x => x[0] === kb).slice(1)), shapeName = tr(...QSHAPES.find(x => x[0] === ks).slice(1));
+  const fb = Q.rev ? `<b>${AXE(mol.m, mol.e)}</b>: ${mol.ep} ${tr('Elektronenpaare', 'electron pairs')} (${mol.m} ${tr('bindende', 'bonding')}${mol.e ? `, ${mol.e} ${tr(mol.e === 1 ? 'freies' : 'freie', mol.e === 1 ? 'lone pair' : 'lone pairs')}` : ''}) → ${tr('Grundtyp', 'electron geometry')} ${baseName}${mol.e ? ` → ${tr('Molekülgestalt', 'molecular shape')} ${shapeName}` : ` = ${tr('Molekülgestalt', 'molecular shape')}`}.`
+    : Q.ans.base && !Q.ans.shape ? tr('Grundtyp stimmt. Wo sitzen die freien Paare?', 'Electron geometry is right. Where do the lone pairs sit?')
+    : Q.ans.shape && !Q.ans.base ? tr('Gestalt stimmt. Und die Anordnung aller Elektronenpaare?', 'Shape is right. And the arrangement of all electron pairs?')
+    : Q.wrong.base.size || Q.wrong.shape.size ? tr('Noch nicht – Elektronenpaare am Zentralatom zählen!', 'Not yet – count the electron pairs on the central atom!') : '';
+  $('pQuiz').innerHTML = `<h4>Quiz</h4><div class="qform">${f}</div>
+<p class="muted" style="margin:0">${tr('Bestimme den Grundtyp (Anordnung aller Elektronenpaare) und die Molekülgestalt (Anordnung der Atome).', 'Determine the electron geometry (arrangement of all electron pairs) and the molecular shape (arrangement of the atoms).')}</p>
+<div class="qlab">${tr('Grundtyp', 'Electron geometry')}</div><div class="qgrid">${grid('base', QBASE, kb)}</div>
+<div class="qlab">${tr('Molekülgestalt', 'Molecular shape')}</div><div class="qgrid">${grid('shape', QSHAPES, ks)}</div>
+<div class="qfb${Q.rev && !Q.shown ? ' ok' : ''}">${fb}</div>
+<div class="qact"><button class="tb" id="qShow"${Q.rev ? ' disabled' : ''}>${tr('Lösung zeigen', 'Show solution')}</button><button class="tb${Q.rev ? ' on' : ''}" id="qNext"${Q.rev ? '' : ' disabled'}>${tr('Nächstes Molekül', 'Next molecule')}</button>
+<span class="qscore">${Q.n ? tr(`${Q.first} von ${Q.n} auf Anhieb richtig`, `${Q.first} of ${Q.n} right first time`) : ''}</span></div>
+<p class="muted" style="margin:12px 0 0"><a href="#" id="qExit">${tr('Quiz beenden', 'Leave quiz')}</a></p>`;
+  $('qcover').innerHTML = `<div class="f">${f}</div><div class="q">${tr('Grundtyp? Molekülgestalt?', 'Electron geometry? Molecular shape?')}</div>`;
+}
+$('pQuiz').addEventListener('click', e => {
+  const b = e.target.closest('button, a'); if (!b) return;
+  if (b.id === 'qExit') { e.preventDefault(); quizToggle(false); return; }
+  if (b.id === 'qShow') { Q.shown = true; quizReveal(); return; }
+  if (b.id === 'qNext') { quizNext(); return; }
+  const q = b.dataset.q, k = b.dataset.k; if (!q || Q.rev) return;
+  const mol = MOL.find(m => m.id === Q.id), key = q === 'base' ? QKEY_BASE[mol.ep] : QKEY_SHAPE[mol.t];
+  if (k === key) Q.ans[q] = k; else Q.wrong[q].add(k);
+  if (Q.ans.base && Q.ans.shape) quizReveal(); else renderQuiz();
+});
+function quizToggle(on) {
+  Q.on = on;
+  if (on) { Q.prev = S.mol; Q.pool = shuffle(qPool()); Q.i = 0; Q.n = 0; Q.first = 0; quizNext(); window.scrollTo({ top: 0 }); }
+  else { document.body.classList.remove('quiz', 'qrev'); if (Q.prev) pickMol(Q.prev); else renderAll(); }
+}
+$('quizBtn').onclick = () => quizToggle(!Q.on);
+function renderAll() { document.body.classList.toggle('expert', S.expert); if (!S.expert && S.geo === 'model') S.geo = 'ideal'; markGallery(); renderToolbar(); renderInfo(); renderIso(); renderMatrix(); renderModel(); build(); renderQuiz(); }
 
 function start(d) {
   try { S.expert = localStorage.getItem('vsepr-expert') === '1'; } catch (e) {}

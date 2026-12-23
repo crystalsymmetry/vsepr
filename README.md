@@ -12,6 +12,7 @@ An interactive 3D teaching app for the valence shell electron pair repulsion (VS
 - **Repulsion balance**: LP–LP, LP–BP and BP–BP contacts by angle, shown as curved double arrows in 3D
 - **Ideal vs. measured** angles, with notes on where and why molecules deviate
 - **Symmetry**: point groups, symmetry descent with index, and all symmetry elements – shown and played as animated operations
+- **Quiz**: a formula is shown, the gallery and all hints are hidden – name the electron geometry and the molecular shape, then see the 3D model with a short derivation
 - **Expert mode**: a simple repulsion model on the sphere, model sums, 10–12 electron pairs and coordination polyhedra that are not VSEPR cases
 - English and German interface, light and dark theme
 
