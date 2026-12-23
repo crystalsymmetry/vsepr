@@ -121,11 +121,12 @@ body.quiz.qrev #qcover{display:none}
 #qcover .narrow{display:none}
 @media(max-width:1050px){#qcover .wide{display:none}#qcover .narrow{display:inline}}
 body.quiz #pQuiz{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-#pQuiz .qlab span{text-transform:none;letter-spacing:0;font-size:12px}
+#pQuiz .qlab span{font-weight:400;font-size:13px;color:var(--ink)}
 .qyes{color:light-dark(#1f6b3d,#a9e3bd)}.qno{color:light-dark(#9b3a30,#f0b0a8)}
 #pQuiz b.qyes,#pQuiz b.qno{font-weight:600}
 #pQuiz .qform{font:500 30px/1.15 "IBM Plex Serif",serif;margin:2px 0 4px}
-#pQuiz .qlab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+#pQuiz .qintro{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+#pQuiz .qlab{font-size:14.5px;font-weight:600;color:var(--ink);margin:16px 0 7px}
 .qgrid{display:flex;flex-wrap:wrap;gap:5px}
 .qb{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;color:var(--ink);line-height:1.3}
 .qb:hover:not(:disabled){border-color:var(--mute)}
@@ -1565,9 +1566,9 @@ function renderQuiz() {
     : Q.ans.base && !Q.ans.shape ? `<span class="qyes">✓ ${tr('Grundtyp richtig!', 'Electron geometry right!')}</span> ${tr('Jetzt die Molekülgestalt: Wo sitzen die freien Paare?', 'Now the molecular shape: where do the lone pairs sit?')}`
     : Q.ans.shape && !Q.ans.base ? `<span class="qyes">✓ ${tr('Molekülgestalt richtig!', 'Molecular shape right!')}</span> ${tr('Jetzt noch der Grundtyp: die Anordnung aller Elektronenpaare.', 'Now the electron geometry: the arrangement of all electron pairs.')}` : '';
   $('pQuiz').innerHTML = `<h4>Quiz</h4><div class="qform">${f}</div>
-<p class="muted" style="margin:0">${tr('Klicke in beiden Zeilen die passende Antwort an. <b class="qyes">Grün mit ✓</b> = richtig, <b class="qno">rot mit ✗</b> = falsch – dann einfach noch einmal versuchen.', 'Click the matching answer in both rows. <b class="qyes">Green with ✓</b> = right, <b class="qno">red with ✗</b> = wrong – then simply try again.')}</p>
-<div class="qlab">1 · ${tr('Grundtyp', 'Electron geometry')} <span>– ${tr('Anordnung aller Elektronenpaare', 'arrangement of all electron pairs')}</span></div><div class="qgrid">${grid('base', QBASE, kb)}</div>
-<div class="qlab">2 · ${tr('Molekülgestalt', 'Molecular shape')} <span>– ${tr('Anordnung der Atome', 'arrangement of the atoms')}</span></div><div class="qgrid">${grid('shape', QSHAPES, ks)}</div>
+<p class="qintro">${tr('Beantworte beide Fragen, indem du die passende Antwort anklickst. <b class="qyes">Grün mit ✓</b> = richtig, <b class="qno">rot mit ✗</b> = falsch – dann einfach noch einmal versuchen.', 'Answer both questions by clicking the matching answer. <b class="qyes">Green with ✓</b> = right, <b class="qno">red with ✗</b> = wrong – then simply try again.')}</p>
+<div class="qlab">1. ${tr('Welcher Grundtyp?', 'Which electron geometry?')} <span>(${tr('Anordnung aller Elektronenpaare', 'arrangement of all electron pairs')})</span></div><div class="qgrid">${grid('base', QBASE, kb)}</div>
+<div class="qlab">2. ${tr('Welche Molekülgestalt?', 'Which molecular shape?')} <span>(${tr('Anordnung der Atome', 'arrangement of the atoms')})</span></div><div class="qgrid">${grid('shape', QSHAPES, ks)}</div>
 <div class="qfb${Q.rev && !Q.shown ? ' ok' : ''}">${fb}</div>
 <div class="qact"><button class="tb" id="qShow"${Q.rev ? ' disabled' : ''}>${tr('Lösung zeigen', 'Show solution')}</button><button class="tb${Q.rev ? ' on' : ''}" id="qNext"${Q.rev ? '' : ' disabled'}>${tr('Nächstes Molekül', 'Next molecule')}</button>
 <span class="qscore">${Q.n ? tr(`${Q.first} von ${Q.n} auf Anhieb richtig`, `${Q.first} of ${Q.n} right first time`) : ''}</span></div>
