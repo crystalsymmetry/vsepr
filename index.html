@@ -77,8 +77,17 @@ header .sp{flex:1}
 <section id="gallery" data-i18n-aria="gallery"><button class="tb gnav" id="gPrev" data-i18n-aria="gPrev">‹</button><div class="systems" id="systems"></div><button class="tb gnav" id="gNext" data-i18n-aria="gNext">›</button></section>
 
 <style>
-#stage{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;padding:10px 18px 14px;align-items:start}
-@media(max-width:1050px){#stage{grid-template-columns:minmax(0,1fr)}}
+#stage{display:grid;grid-template-columns:var(--lw,340px) 12px minmax(0,1fr) 12px var(--iw,360px);gap:0;padding:10px 18px 14px;align-items:start}
+#stage>.viewer{position:sticky;top:10px}
+.rz{align-self:stretch;cursor:col-resize;position:relative;touch-action:none}
+.rz::after{content:"";position:absolute;top:0;bottom:0;left:5px;width:1px;background:var(--line);opacity:.0;transition:opacity .15s}
+.rz:hover::after,.rz:focus::after,.rz.on::after{opacity:1;background:var(--acc);width:3px;left:4px}
+.rz:focus{outline:none}
+/* mittlere Breite: Viewport + Infos nebeneinander, Bilanz darunter */
+@media(max-width:1280px){#stage{grid-template-columns:minmax(0,1fr) 12px var(--iw,360px);row-gap:14px}
+ #stage>.viewer{grid-column:1;grid-row:1}#rz2{grid-column:2;grid-row:1}#right{grid-column:3;grid-row:1/3}#left{grid-column:1;grid-row:2}#rz1{display:none}}
+/* schmal: alles untereinander */
+@media(max-width:1050px){#stage{grid-template-columns:minmax(0,1fr)}#stage>.viewer{position:static;grid-column:1;grid-row:1}#right{grid-column:1;grid-row:2}#left{grid-column:1;grid-row:3}.rz{display:none!important}}
 .viewer{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .toolbar{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .trow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
@@ -117,7 +126,7 @@ header .sp{flex:1}
 </style>
 
 <style>
-aside{display:flex;flex-direction:column;gap:12px}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .panel h4{margin:0 0 8px;font:600 11px/1.2 "IBM Plex Sans";letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .panel h2{margin:0;font:500 26px/1.15 "IBM Plex Serif",serif}
@@ -146,6 +155,26 @@ aside{display:flex;flex-direction:column;gap:12px}
 .bar span{display:block;height:100%}
 </style>
 <section id="stage">
+<aside class="side" id="left">
+<div class="panel">
+<h2 data-i18n="balH"></h2>
+<p class="lead" data-i18n-html="balLead"></p>
+<div class="scroll"><table class="mx" id="mx"></table></div>
+<p class="muted" id="mxNote" style="margin:8px 0 0"></p>
+</div>
+<div class="panel xp">
+<h2 data-i18n="toyH"></h2>
+<p class="lead" data-i18n-html="toyLead"></p>
+<div class="ctrl">
+<div><label for="sIn"><span data-i18n="sLab"></span> s = <output id="sOut"></output></label><input type="range" id="sIn" min="1" max="2.5" step="0.05"></div>
+<div><label for="kIn"><span data-i18n="kLab"></span> k = <output id="kOut"></output></label><input type="range" id="kIn" min="1" max="12" step="1"></div>
+</div>
+<div class="fk" id="fk"></div>
+<p class="muted" style="margin-top:28px" id="wNote"></p>
+</div>
+<div class="panel"><h4 id="isoTitle">Anordnungen</h4><p class="muted" id="isoLead" style="margin:-2px 0 8px"></p><div class="iso" id="iso"></div><p class="muted" id="isoNote" style="margin:8px 0 0"></p></div>
+</aside>
+<div class="rz" id="rz1" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-title="rzTitle"></div>
 <div class="viewer">
 <div class="toolbar">
 <div class="flowgrid" id="flowgrid">
@@ -167,20 +196,18 @@ aside{display:flex;flex-direction:column;gap:12px}
 <div id="opmsg"></div>
 </div>
 </div>
-<aside>
+<div class="rz" id="rz2" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-title="rzTitle"></div>
+<aside class="side" id="right">
 <div class="panel" id="pMol"></div>
 <div class="panel"><div class="phead"><h4><span data-i18n="symH"></span> <span id="symWhat" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h4><span class="tgroup"><button class="tb sm" id="sAll" data-i18n="sAll"></button><button class="tb sm" id="tLab" data-i18n="tLab"></button></span></div><div class="elist" id="elist"></div><p class="muted" style="margin:8px 0 0" data-i18n="playNote"></p></div>
-<div class="panel"><h4 id="isoTitle">Anordnungen</h4><p class="muted" id="isoLead" style="margin:-2px 0 8px"></p><div class="iso" id="iso"></div><p class="muted" id="isoNote" style="margin:8px 0 0"></p></div>
 </aside>
 </section>
 
 <style>
-#lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
-body:not(.expert) #lower{grid-template-columns:minmax(0,1fr)}
 body:not(.expert) .xp{display:none!important}
-#lower{gap:14px;padding:0 18px 14px}
-@media(max-width:900px){#lower{grid-template-columns:minmax(0,1fr)}#lower{padding:0 10px 10px}}
-#lower h2,.refsec h2{margin:0 0 4px;font:500 22px/1.2 "IBM Plex Serif",serif}
+.side h2{margin:0 0 4px;font:500 19px/1.2 "IBM Plex Serif",serif}
+.side .lead{font-size:13px}
+.refsec h2{margin:0 0 4px;font:500 22px/1.2 "IBM Plex Serif",serif}
 .lead{color:var(--mute);margin:0 0 10px;max-width:70ch}
 .scroll{overflow-x:auto}
 table.mx{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
@@ -205,24 +232,6 @@ table.mx{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;f
 footer{padding:4px 24px 26px;color:var(--faint);font-size:12px}
 footer a{color:var(--acc)}
 </style>
-<section id="lower">
-<div class="panel">
-<h2 data-i18n="balH"></h2>
-<p class="lead" data-i18n-html="balLead"></p>
-<div class="scroll"><table class="mx" id="mx"></table></div>
-<p class="muted" id="mxNote" style="margin:8px 0 0"></p>
-</div>
-<div class="panel xp">
-<h2 data-i18n="toyH"></h2>
-<p class="lead" data-i18n-html="toyLead"></p>
-<div class="ctrl">
-<div><label for="sIn"><span data-i18n="sLab"></span> s = <output id="sOut"></output></label><input type="range" id="sIn" min="1" max="2.5" step="0.05"></div>
-<div><label for="kIn"><span data-i18n="kLab"></span> k = <output id="kOut"></output></label><input type="range" id="kIn" min="1" max="12" step="1"></div>
-</div>
-<div class="fk" id="fk"></div>
-<p class="muted" style="margin-top:28px" id="wNote"></p>
-</div>
-</section>
 
 <section class="refsec">
 <div class="panel">
@@ -512,6 +521,7 @@ const I18N = {
   toyH: ['Spielmodell', 'Toy model'],
   toyLead: ['Jedes Paar trägt w / d<sup>k</sup> bei (d = Abstand auf der Einheitskugel). Ein freies Paar ist „s-mal so groß“: w(LP–LP) = s², w(LP–BP) = s, w(BP–BP) = 1.', 'Each pair contributes w / d<sup>k</sup> (d = distance on the unit sphere). A lone pair is “s times as large”: w(LP–LP) = s², w(LP–BP) = s, w(BP–BP) = 1.'],
   sLab: ['Größe eines freien Paars', 'Size of a lone pair'], kLab: ['Steilheit', 'Steepness'],
+  rzTitle: ['Ziehen zum Ändern der Breite · Doppelklick setzt zurück', 'Drag to resize · double-click to reset'],
   limH: ['Grenzen des Modells', 'Limits of the model'],
   limBody: [`<ul>
 <li><b>Schwere Zentralatome:</b> PH<sub>3</sub>, H<sub>2</sub>S und Verwandte haben Winkel nahe 90°, weit unter dem Tetraederwinkel. Zwei Effekte wirken zusammen: Das große, diffuse freie Paar beansprucht viel Raum und drückt die Bindungen zusammen. Im Orbitalbild sind es fast reine p-Bindungen, der s-Anteil steckt im freien Paar. Zugleich bremst nichts den Winkel: Nach dem LCP-Modell (Ligand Close Packing) berühren sich kleine Liganden um ein großes Zentralatom erst bei viel kleineren Winkeln.</li>
@@ -1461,6 +1471,22 @@ function applyTheme() {
 }
 $('themeBtn').onclick = () => { THEME = { auto: 'light', light: 'dark', dark: 'auto' }[THEME]; store('vsepr-theme', THEME); applyTheme(); renderGallery(); build(); };
 $('langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === LANG) return; LANG = b.dataset.lang; store('vsepr-lang', LANG); applyI18n(); applyTheme(); renderGallery(); renderAll(); });
+/* Spaltenbreiten: ziehbare Trenner wie beim RCSR Explorer, Doppelklick setzt zurück */
+(() => {
+  const st = document.getElementById('stage');
+  const mk = (id, key, prop, lo, hi, fromEvent, el) => {
+    const rz = document.getElementById(id), set = w => { w = Math.max(lo, Math.min(hi, w)); st.style.setProperty(prop, w + 'px'); store(key, w); };
+    const w0 = +load(key); if (w0) st.style.setProperty(prop, Math.max(lo, Math.min(hi, w0)) + 'px');
+    rz.addEventListener('pointerdown', e => { rz.setPointerCapture(e.pointerId); rz.classList.add('on'); const r = st.getBoundingClientRect();
+      const mv = ev => set(fromEvent(ev, r)), up = () => { rz.classList.remove('on'); rz.removeEventListener('pointermove', mv); rz.removeEventListener('pointerup', up); };
+      rz.addEventListener('pointermove', mv); rz.addEventListener('pointerup', up); });
+    rz.addEventListener('dblclick', () => { st.style.removeProperty(prop); try { localStorage.removeItem(key); } catch (e) {} });
+    rz.addEventListener('keydown', e => { const w = document.getElementById(el).getBoundingClientRect().width, d = id === 'rz1' ? 1 : -1;
+      if (e.key === 'ArrowLeft') set(w - 20 * d); if (e.key === 'ArrowRight') set(w + 20 * d); });
+  };
+  mk('rz1', 'vsepr-lw', '--lw', 260, 560, (ev, r) => ev.clientX - r.left - 18, 'left');
+  mk('rz2', 'vsepr-iw', '--iw', 280, 620, (ev, r) => r.right - 18 - ev.clientX, 'right');
+})();
 function renderAll() { document.body.classList.toggle('expert', S.expert); if (!S.expert && S.geo === 'model') S.geo = 'ideal'; markGallery(); renderToolbar(); renderInfo(); renderIso(); renderMatrix(); renderModel(); build(); }
 
 function start(d) {
