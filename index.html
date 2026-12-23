@@ -963,8 +963,17 @@ function keySummary(r) {
   return '';
 }
 function renderIso() {
-  $('iso').closest('.panel').classList.toggle('xp', S.ep === S.m);
   const e = S.ep - S.m, mol = molOf(), obs = mol ? obsIndex(mol, ROWS, BEST) : -1;
+  // Ohne freie Paare (AXn): außerhalb des Expert-Modus genau eine Karte – die Gestalt ist das Polyeder selbst; der Polyedervergleich bleibt Expertensache
+  if (!e && !S.expert) {
+    const r = ROWS[S.sel], bx = BINS.findIndex((b, i) => r.M.XX[i]);
+    $('isoTitle').textContent = `${tr('Mögliche Molekülgestalten', 'Possible molecular shapes')} (1)`;
+    $('isoLead').innerHTML = tr('Ohne freie Paare gibt es nur eine Möglichkeit: Die Molekülgestalt ist das Elektronenpaar-Polyeder selbst.', 'Without lone pairs there is only one possibility: the molecular shape is the electron-pair polyhedron itself.'); $('isoLead').hidden = false;
+    const seen = mol && !mol.gen && S.sel === obs ? ` <span class="muted">· ${tr('beobachtet', 'observed')}</span>` : '';
+    $('iso').innerHTML = `<button class="icard on" data-i="${S.sel}"><span class="rk">1</span><span class="t">${nameShape(r)} <span class="pg">(${VS.pgHTML(r.mol.pg)})</span><span class="star">VSEPR</span>${seen}</span><span class="s">${tr('alle Ecken mit Liganden besetzt', 'all vertices occupied by ligands')}</span>${bx >= 0 ? `<span class="s">${tr('Kontakte bei', 'contacts at')} ${fmtA(BINS[bx].ang)}: BP–BP ${r.M.XX[bx]}</span>` : ''}</button>`;
+    $('isoNote').innerHTML = ''; $('isoNote').hidden = true;
+    return;
+  }
   $('isoTitle').textContent = e ? `${tr('Mögliche Molekülgestalten', 'Possible molecular shapes')} (${ROWS.length})` : `${tr('Polyeder im Vergleich', 'Polyhedra compared')} (${ROWS.length})`;
   $('isoLead').innerHTML = e ? (ROWS.length > 1 ? tr(`Die ${e === 1 ? 'eine freie Paar kann' : e + ' freien Paare können'} verschiedene Ecken des Elektronenpaar-Polyeders (${polyName(VS.POLY[S.ep][0])}) besetzen. Jede Möglichkeit ergibt eine eigene Gestalt:`, `The ${e === 1 ? 'lone pair' : e + ' lone pairs'} can occupy different vertices of the electron-pair polyhedron (${polyName(VS.POLY[S.ep][0])}). Each choice gives its own shape:`)
       : tr(`Für ${e === 1 ? 'das freie Paar' : 'die freien Paare'} gibt es nur eine Möglichkeit:`, `There is only one way to place the ${e === 1 ? 'lone pair' : 'lone pairs'}:`)) : '';
