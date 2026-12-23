@@ -1432,21 +1432,28 @@ function play(k) {
   // fast ganz in der Bildebene. Läge viel Bewegung in der Tiefe, sähe eine Spiegelung (Atome werden je nach Seite größer/kleiner) wie eine Drehung aus.
   let turn = null;
   if (op.op === 'mir' || op.op === 'S') {
+    // Möglichst wenig drehen, damit verschiedene Ebenen derselben Sorte (z. B. die drei σv von SO3) auch verschieden aussehen:
+    // 1) Normale nur so weit kippen, dass die Ebene als schmale Fläche erscheint (10–28° aus der Kantenlage, Ziel 18°).
     const q0 = world.quaternion.clone(), nw = ax.clone().applyQuaternion(q0), Z = new THREE.Vector3(0, 0, 1);
-    const p = new THREE.Vector3(nw.x, nw.y, 0); if (p.length() < 0.15) p.set(1, 0, 0); p.normalize();
-    const b = 18 * Math.PI / 180, nt = p.multiplyScalar(Math.cos(b)).add(new THREE.Vector3(0, 0, (nw.z < 0 ? -1 : 1) * Math.sin(b))).normalize();
-    // Zusätzlich die Blickrichtung um die Normale drehen: Die Fußpunkte der bewegten Atome in der Ebene sollen zum Betrachter zeigen.
-    // Dann laufen die Atome sichtbar geradlinig aufeinander zu (vor dem Zentralatom), während eine Drehung, die dieselben Atome
-    // vertauschen würde (z. B. C2 bei CH4), einen Bogen um das Zentrum beschreiben müsste – Spiegelung und Drehung sind unterscheidbar.
+    const el = Math.asin(Math.min(1, Math.abs(nw.z))) * 180 / Math.PI;
+    let nt = nw.clone();
+    if (el < 10 || el > 28) { const p = new THREE.Vector3(nw.x, nw.y, 0); if (p.length() < 0.15) p.set(1, 0, 0); p.normalize();
+      const b = 18 * Math.PI / 180; nt = p.multiplyScalar(Math.cos(b)).add(new THREE.Vector3(0, 0, (nw.z < 0 ? -1 : 1) * Math.sin(b))).normalize(); }
+    let q1 = new THREE.Quaternion().setFromUnitVectors(nw, nt).multiply(q0);
+    // 2) Liegt der Fußpunkt der bewegten Atome (in der Ebene) seitlich oder hinten, nur so weit um die Normale drehen, dass er
+    //    etwas zum Betrachter zeigt (z ≥ 0,45): Dann laufen die Atome sichtbar geradlinig vor dem Zentralatom aufeinander zu,
+    //    statt dass man eine Drehung um eine Achse in der Bildebene hineinlesen kann (wichtig z. B. bei CH4).
     const Mr = op.op === 'mir' ? refl(ax, 1) : null, m = new THREE.Vector3(); let rmax = 0;
     if (Mr) for (const q of PARTS) { if (q.lobe) continue; const a0 = q.d.clone().multiplyScalar(q.r), a1 = q.d.clone().applyMatrix4(Mr).multiplyScalar(q.r); rmax = Math.max(rmax, q.r); if (a0.distanceTo(a1) > 1e-3) m.add(a0.add(a1).multiplyScalar(0.5)); }
     m.addScaledVector(ax, -m.dot(ax));
-    let q1;
     if (Mr && m.length() > 0.2 * rmax) {
-      const mw = m.normalize().applyQuaternion(q0), wt = Z.clone().addScaledVector(nt, -Z.dot(nt)).normalize();
-      const Bw = new THREE.Matrix4().makeBasis(nw, mw, nw.clone().cross(mw)), Bt = new THREE.Matrix4().makeBasis(nt, wt, nt.clone().cross(wt));
-      q1 = new THREE.Quaternion().setFromRotationMatrix(Bt.multiply(Bw.transpose())).multiply(q0);
-    } else q1 = new THREE.Quaternion().setFromUnitVectors(nw, nt).multiply(q0);
+      const mw = m.normalize().applyQuaternion(q1), want = 0.45;
+      if (mw.z < want) { let best = null, bz = -2;
+        for (let k = 1; k <= 180; k++) for (const sg of [1, -1]) { const ph = sg * k * Math.PI / 180, z = mw.clone().applyAxisAngle(nt, ph).z;
+          if (z >= want && best === null) best = ph; if (z > bz) bz = z; }
+        if (best === null) for (let k = -180; k <= 180; k++) { const ph = k * Math.PI / 180; if (mw.clone().applyAxisAngle(nt, ph).z >= bz - 1e-9) { best = ph; break; } }
+        q1 = new THREE.Quaternion().setFromAxisAngle(nt, best).multiply(q1); }
+    }
     if (q0.angleTo(q1) > 8 * Math.PI / 180) turn = { q0, q1, t: performance.now(), dur: 750 };
   }
   // Bahnen: Bei Spiegelung und Inversion zeigt eine gestrichelte Gerade von jedem bewegten Atom zu seinem Bildpunkt den Weg
