@@ -1574,7 +1574,7 @@ $('pQuiz').addEventListener('click', e => {
 function quizToggle(on) {
   Q.on = on;
   if (on) { Q.prev = S.mol; Q.pool = shuffle(qPool()); Q.i = 0; Q.n = 0; Q.first = 0; quizNext(); window.scrollTo({ top: 0 }); }
-  else { document.body.classList.remove('quiz', 'qrev'); if (Q.prev) pickMol(Q.prev); else renderAll(); }
+  else { document.body.classList.remove('quiz', 'qrev'); const id = Q.id || Q.prev; if (id) pickMol(id); else renderAll(); } // beim zuletzt gefragten Molekül weitermachen
 }
 $('quizBtn').onclick = () => quizToggle(!Q.on);
 function renderAll() { document.body.classList.toggle('expert', S.expert); if (!S.expert && S.geo === 'model') S.geo = 'ideal'; markGallery(); renderToolbar(); renderInfo(); renderIso(); renderMatrix(); renderModel(); build(); renderQuiz(); }
